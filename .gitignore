@@ -1,6 +1,3 @@
-test.py
 .env
-__pycache__/
-.DS_Store
-todolist.txt
-
+node_modules
+prototype.js

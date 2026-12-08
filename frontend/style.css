@@ -13,6 +13,8 @@
   --gd: rgba(62, 207, 142, 0.12);
   --r: #ea6a62;
   --rd: rgba(234, 106, 98, 0.12);
+  --y: #f4c542;
+  --yd: rgba(244, 197, 66, 0.12);
   --sw: 228px;
   --hb: #3a3f3b;
   --rh: rgba(255, 255, 255, 0.03);
@@ -32,6 +34,8 @@
   --gd: rgba(14, 138, 88, 0.1);
   --r: #d0463e;
   --rd: rgba(208, 70, 62, 0.09);
+  --y: #b8860b;
+  --yd: rgba(184, 134, 11, 0.09);
   --hb: #c3c8c0;
   --rh: rgba(0, 0, 0, 0.03);
   --on-g: #fff;
@@ -647,6 +651,10 @@ th.n {
   background: var(--rd);
   color: var(--r);
 }
+.ty.t {
+  background: var(--yd);
+  color: var(--y);
+}
 .emp {
   text-align: center;
   padding: 44px 10px !important;
@@ -802,6 +810,10 @@ dialog::backdrop {
   }
   .card.tbc {
     max-height: none;
+  }
+
+  #settings-card {
+    width: 100%;
   }
   .fl > * {
     flex: 1 1 calc(50% - 8px);
@@ -1065,6 +1077,10 @@ dialog::backdrop {
   .hr .lg div {
     padding: clamp(3px, 0.7vh, 8px) 0.6em;
   }
+
+  #settings-card {
+    max-width: 50%;
+  }
 }
 @media (max-width: 380px) {
   body {
@@ -1162,4 +1178,19 @@ th button[data-dir="1"]::after {
   to {
     background-position: -200% 0;
   }
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+[hidden] {
+  display: none !important;
 }

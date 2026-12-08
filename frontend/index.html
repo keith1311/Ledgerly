@@ -2,850 +2,407 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Ledgerly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="style.css" />
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="https://finance-hub-qakq.onrender.com/uploads/ledgerly_icon.png"
+      href="/uploads/site_icon.png"
     />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="https://finance-hub-qakq.onrender.com/uploads/ledgerly_icon.png"
+      href="/uploads/site_icon.png"
     />
-    <link rel="stylesheet" href="main.css" />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap"
     />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script type="module" src="script.js"></script>
+    <script
+      defer
+      src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"
+    ></script>
   </head>
-
   <body>
-    <script src="main.js" defer></script>
-    <div class="container">
-      <div class="header">
-        <div class="title">FINANCE HUB</div>
-        <div class="total">
-          <div class="label">Total Balance</div>
-          <div class="value" id="total-balance">RM0.00</div>
+    <div class="app" id="app">
+      <!-- ============ SIDEBAR (bottom tab bar on mobile) ============ -->
+      <aside>
+        <div class="logo">
+          <img class="lgo" src="\uploads\ledgerly_icon.png" alt="Ledgerly" />
+          <span>Ledgerly</span>
         </div>
-      </div>
+        <a class="nav" href="#home" data-n="home"
+          ><span class="ic"><i class="fa-solid fa-house"></i></span
+          ><span>Home</span></a
+        >
+        <a class="nav" href="#wallets" data-n="wallets"
+          ><span class="ic"><i class="fa-solid fa-wallet"></i></span
+          ><span>Wallets</span></a
+        >
+        <a class="nav" href="#settings" data-n="settings"
+          ><span class="ic"><i class="fa-solid fa-gear"></i></span
+          ><span>Settings</span></a
+        >
+        <div class="sp"></div>
 
-      <div class="workspace">
-        <div class="left">
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-            "
-          >
-            <div class="section-title">WALLETS &amp; ACCOUNTS</div>
-            <div class="manage-wrapper">
-              <button class="manage-btn">Manage ▾</button>
-              <div class="dropdown-menu">
-                <a
-                  href="#"
-                  onclick="
-                    document.getElementById('create-dialog').showModal();
-                    return false;
-                  "
-                >
-                  <i class="fa-solid fa-square-plus"></i> Create Wallet</a
-                >
-                <a id="view-all-wallets">
-                  <i class="fa-solid fa-wallet"></i> View All Wallet</a
-                >
-                <a id="open-settings">
-                  <i class="fa-solid fa-gear"></i> Settings</a
-                >
-              </div>
-            </div>
+        <div class="prof">
+          <span class="av">AT</span>
+          <div>
+            <div>Alex Tan</div>
+            <small class="mu">Personal</small>
           </div>
+        </div>
+      </aside>
 
-          <div class="wallet-grid" id="wallet-grid"></div>
-
-          <template id="wallet-template">
-            <div class="wallet">
-              <div class="wallet-header">
-                <div class="wallet-info">
-                  <div class="name"></div>
-                  <div class="balance">RM0.00</div>
-                </div>
-                <button class="menu-btn">⋯</button>
-                <div class="dropdown-menu">
-                  <a href="#" class="rename-link">
-                    <i class="fa-solid fa-pen-to-square"></i> Rename
-                  </a>
-                  <a href="#" class="delete-link">
-                    <i class="fa-solid fa-trash-can"></i> Delete
-                  </a>
-                  <a href="#" class="lock-link">
-                    <i class="fa-solid fa-lock"></i> Lock
-                  </a>
-                  <a href="#" class="censor-link">
-                    <i class="fa-solid fa-asterisk"></i> Censor</a
-                  >
-                  <a href="#" class="hide-link">
-                    <i class="fa-solid fa-eye-slash"></i> Hide</a
-                  >
-                  <a href="#" class="pin-link">
-                    <i class="fa-solid fa-thumbtack"></i> Pin</a
-                  >
-                </div>
-              </div>
-              <a href="" class="view-btn">
-                <i class="fa-solid fa-folder-open"></i> OPEN WALLET</a
-              >
+      <!-- ============ MAIN: one <section class="view"> is visible at a time.
+       While data loads, <main> has .loading and every [data-bind] shows as a skeleton block. ============ -->
+      <main id="main" class="fit loading">
+        <!-- ---------- HOME ---------- -->
+        <section class="view" id="v-home" hidden>
+          <header class="top">
+            <div>
+              <h1>Overview</h1>
+              <span class="mu" data-bind="today">XXX, XXX</span>
             </div>
-          </template>
-
-          <div class="section-header">
-            <div class="section-title">TRANSACTION DETAILS TABLE</div>
-            <button
-              id="open-filter"
-              style="
-                width: 80px;
-                height: 25px;
-                font-size: 13px;
-                font-weight: 600;
-                border-radius: 8px;
-                margin-right: 10px;
-                display: flex;
-                background: var(--accent);
-                color: var(--text);
-                border: none;
-                padding: 8px 12px;
-                cursor: pointer;
-                align-items: center;
-                text-decoration: none;
-              "
-            >
-              <i class="fa-solid fa-filter"></i>&nbsp;Filter
+            <button class="btn pri" data-act="new">
+              <span class="ic"><i class="fa-solid fa-plus"></i></span>Create
+              wallet
             </button>
-          </div>
-          <div class="table-card">
-            <div class="table-headers">
-              <div>Date</div>
-              <div>Tags</div>
-              <div>Category</div>
-              <div>Amount</div>
-              <div>Wallet</div>
-            </div>
-            <div style="height: 1px; background: #222633; margin: 6px 0"></div>
-            <div class="table-scroll">
-              <div class="table-details" id="table-details"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="right">
-          <div class="card">
-            <div class="right-header">
-              <!-- Left Arrow Div with ID added -->
-              <div class="arrow-btn" id="prevBtn">
-                <i class="fa-solid fa-angle-left"></i>
-              </div>
-
-              <!-- The Sliding View Container -->
-              <div class="view-container">
-                <div class="view-wrapper" id="view-wrapper">
-                  <div class="view-item">Daily</div>
-                  <div class="view-item">Weekly</div>
-                  <div class="view-item">Monthly</div>
-                  <div class="view-item">Yearly</div>
+          </header>
+          <div class="hg">
+            <div class="hl">
+              <div class="card tot">
+                <div>
+                  <span class="mu">Total balance · shown in MYR</span>
+                  <div class="big">
+                    <span data-bind="balance">RM 00,000.00</span>
+                    <button
+                      class="ib"
+                      data-act="eye"
+                      aria-label="Toggle balance visibility"
+                    >
+                      <span class="ic"><i class="fa-solid fa-eye"></i></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="chg" id="home-chg">
+                  <span class="ic"><i class="fa-solid fa-arrow-up"></i></span
+                  ><span data-bind="chg">+RM 0,000.00 (0.0%)</span
+                  ><span class="mu">&nbsp;vs 30 days ago</span>
                 </div>
               </div>
-
-              <!-- Right Arrow Div with ID added -->
-              <div class="arrow-btn" id="nextBtn">
-                <i class="fa-solid fa-angle-right"></i>
+              <div class="sec">
+                <div class="sh">
+                  <h2>Wallets</h2>
+                  <a
+                    class="btn"
+                    style="text-decoration: none; color: #ffffff"
+                    href="#wallets"
+                    >View all wallets</a
+                  >
+                </div>
+                <div class="grid strip" id="home-wallets"></div>
               </div>
             </div>
-            <div class="chart-area" id="chart-area">
-              <canvas id="expenseChart"></canvas>
-            </div>
+            <div class="card tbc" id="home-records"></div>
+            <div class="card hr" id="home-donut"></div>
+          </div>
+        </section>
 
-            <div class="metrics-total" id="metrics-title">
-              <div class="view-container">
-                <div class="view-wrapper" id="view-wrapper2">
-                  <div class="view-item">Daily Total</div>
-                  <div class="view-item">Weekly Total</div>
-                  <div class="view-item">Monthly Total</div>
-                  <div class="view-item">Yearly Total</div>
+        <!-- ---------- SINGLE WALLET ---------- -->
+        <section class="view" id="v-wallet" hidden>
+          <a class="crumb" href="#wallets"
+            ><span class="ic"><i class="fa-solid fa-arrow-left"></i></span
+            >Wallets</a
+          >
+          <header class="top">
+            <div class="hd">
+              <span class="wi"
+                ><span class="ic"><i class="fa-solid fa-wallet"></i></span
+              ></span>
+              <div>
+                <h1 data-bind="wname" id="edit-wallet" style="cursor: pointer">
+                  Wallet name
+                </h1>
+                <span class="mu" data-bind="wmeta">Account type · MYR</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span>Add
+                Income
+              </button>
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span> Create
+                Transaction
+              </button>
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span>Transfer
+                Money
+              </button>
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span>Manage
+                Automations
+              </button>
+            </div>
+          </header>
+          <div class="wg">
+            <div class="card stats">
+              <div>
+                <span class="mu">Balance</span
+                ><b><span data-bind="wbal">RM 0,000.00</span></b>
+              </div>
+              <div>
+                <span class="mu" id="income-title">Income, last 30 days</span
+                ><b class="g" data-bind="winc">+RM 0.00</b>
+              </div>
+              <div>
+                <span class="mu" id="expenses-title"
+                  >Expenses, last 30 days</span
+                ><b class="r" data-bind="wexp">−RM 0.00</b>
+              </div>
+            </div>
+            <div class="card hr" id="wallet-donut"></div>
+            <div class="card tbc" id="wallet-records"></div>
+          </div>
+        </section>
+
+        <!-- ---------- ALL WALLETS ---------- -->
+        <section class="view" id="v-wallets" hidden>
+          <header class="top">
+            <div>
+              <h1>Wallets</h1>
+              <span class="mu" data-bind="wcount">4 active</span>
+            </div>
+            <button class="btn pri" data-act="new">
+              <span class="ic"><i class="fa-solid fa-plus"></i></span>Create
+              wallet
+            </button>
+          </header>
+          <div class="grid" id="all-wallets"></div>
+        </section>
+
+        <!-- ---------- SETTINGS ---------- -->
+        <section class="view" id="v-settings" hidden>
+          <header class="top"><h1>Settings</h1></header>
+          <div class="card" id="settings-card">
+            <div class="tg">
+              <div>
+                Hide balances
+                <div class="mu">Mask amounts across every screen.</div>
+              </div>
+              <button class="btn" id="hb">Hide</button>
+            </div>
+            <div class="tg">
+              <div>
+                Display currency
+                <div class="mu">Totals are converted to Malaysian ringgit.</div>
+              </div>
+              <span class="chip">MYR</span>
+            </div>
+            <div class="tg" style="border: 0">
+              <div>
+                Change display theme
+                <div class="mu">
+                  Change the visual theme of the application.
                 </div>
               </div>
-              <div style="margin-top: 1px; font-weight: 700">:&nbsp;&nbsp;</div>
-              <div class="metrics-amt" id="metrics-amt">RM0.00</div>
+              <button class="nav" id="th">
+                <span class="ic"><i class="fa-solid fa-sun"></i></span
+                ><span>Light mode</span>
+              </button>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
 
-    <!-- ====================== Rename Dialog ====================== -->
-    <dialog class="dialog-box" id="rename-dialog">
-      <form id="rename-form" method="dialog">
-        <h3 id="rename-dialog-title">Rename Wallet</h3>
-
-        <div class="input-group">
-          <label for="new-name">New Wallet Name</label>
-          <input
-            type="text"
-            id="new-name"
-            name="new-name"
-            placeholder="e.g. Salary"
-          />
-          <p class="warning-text" id="rename-warning-text"></p>
-        </div>
-
-        <div class="dialog-btn">
-          <button
-            onclick="
-              document.getElementById('new-name').value = '';
-              document.getElementById('rename-warning-text').innerHTML = '';
-              document.getElementById('rename-dialog').close();
-            "
-            class="btn-cancel"
-            type="button"
-          >
-            <i class="fa-solid fa-xmark"></i> Cancel
-          </button>
-          <button class="btn-save" type="submit">
-            <i class="fa-solid fa-pen-to-square"></i> Rename Wallet
-          </button>
-        </div>
-      </form>
-    </dialog>
-
-    <!-- ====================== Delete Dialog 1 ====================== -->
-    <dialog class="dialog-box" id="delete-dialog">
-      <h3 id="delete-dialog-title">Delete Wallet</h3>
-      <p>This will permanently delete all data related to the wallet.</p>
-
-      <div class="dialog-btn">
-        <button
-          onclick="document.getElementById('delete-dialog').close()"
-          class="btn-cancel"
-          type="button"
+    <!-- ============ OVERLAYS ============ -->
+    <dialog id="dlg">
+      <form method="dialog" class="fm" id="wf">
+        <h2 id="dt">Create wallet</h2>
+        <label
+          >Wallet name<input
+            name="name"
+            required
+            maxlength="28"
+            placeholder="e.g. Savings"
+        /></label>
+        <label
+          >Type<select name="type">
+            <option>Current account</option>
+            <option>Savings</option>
+            <option>E-wallet</option>
+            <option>Multi-currency</option>
+            <option>Cash</option>
+          </select></label
         >
-          <i class="fa-solid fa-xmark"></i> Cancel
-        </button>
-        <!-- Changed to type="button" since there's no form here -->
-        <button
-          class="btn-dlt"
-          type="button"
-          onclick="
-            document.getElementById('delete-dialog2').showModal();
-            document.getElementById('delete-dialog').close();
-          "
+        <label
+          >Currency<select name="cur">
+            <option>MYR</option>
+            <option>USD</option>
+            <option>SGD</option>
+          </select></label
         >
-          <i class="fa-solid fa-trash-can"></i> Delete Wallet
-        </button>
-      </div>
-    </dialog>
-
-    <!-- ====================== Delete Dialog 2 ====================== -->
-    <dialog class="dialog-box2" id="delete-dialog2">
-      <h3>Are you sure?</h3>
-      <p style="color: #e74c3c">This action cannot be undone.</p>
-
-      <div class="dialog-btn">
-        <button
-          onclick="document.getElementById('delete-dialog2').close()"
-          class="btn-cancel"
-          type="button"
-        >
-          <i class="fa-solid fa-xmark"></i> No
-        </button>
-        <!-- Changed to type="button" since there's no form here -->
-        <button class="btn-dlt" type="button" onclick="deleteWallet()">
-          <i class="fa-solid fa-trash-can"></i> Yes
-        </button>
-      </div>
-    </dialog>
-
-    <!-- ====================== Lock Dialog ====================== -->
-    <dialog class="dialog-box" id="password-dialog">
-      <form id="password-form" method="dialog">
-        <h3 id="password-dialog-title">Lock Wallet</h3>
-
-        <div class="input-group">
-          <label for="password">Lock The Wallet With A Password</label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            autocomplete="new-password"
-            placeholder="Enter Password Here..."
-          />
-          <p class="warning-text" id="lock-warning-text"></p>
-        </div>
-
-        <div class="dialog-btn">
-          <button
-            onclick="
-              document.getElementById('password').value = '';
-              document.getElementById('lock-warning-text').innerHTML = '';
-              document.getElementById('password-dialog').close();
-            "
-            class="btn-cancel"
-            type="button"
-          >
-            <i class="fa-solid fa-xmark"></i> Cancel
-          </button>
-          <!-- Fixed 'typr' to 'type' -->
-          <button class="btn-save" type="submit" id="btn-save"></button>
+        <label id="ob"
+          >Opening balance<input name="bal" type="number" placeholder="0.00"
+        /></label>
+        <div class="ac">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          ><button class="btn pri" value="ok">Save wallet</button>
         </div>
       </form>
     </dialog>
+    <div class="menu" id="menu" hidden></div>
+    <div class="tip" id="tip" hidden>
+      <b id="tn"></b><br /><span id="tv"></span>
+    </div>
 
-    <!-- ====================== Create Dialog ====================== -->
-    <dialog class="dialog-box" id="create-dialog">
-      <form id="create-form" method="dialog">
-        <h3>Create Wallet</h3>
+    <!-- ============ TEMPLATES (cloned by JS and filled with data) ============ -->
 
-        <div class="input-group">
-          <label for="new-wallet">Give A Name To The Wallet</label>
-          <input
-            type="text"
-            id="new-wallet"
-            name="new-wallet"
-            placeholder="e.g. Salary"
-          />
-          <p class="warning-text" id="create-warning-text"></p>
-        </div>
-
-        <div class="dialog-btn">
-          <button
-            onclick="
-              document.getElementById('new-wallet').value = '';
-              document.getElementById('create-warning-text').innerHTML = '';
-              document.getElementById('create-dialog').close();
-            "
-            class="btn-cancel"
-            type="button"
-          >
-            <i class="fa-solid fa-xmark"></i> Cancel
-          </button>
-          <button class="btn-save" type="submit">
-            <i class="fa-solid fa-square-plus"></i> Create Wallet
+    <!-- wallet card -->
+    <template id="t-wallet">
+      <div class="card w">
+        <a class="st"></a>
+        <div class="row">
+          <span class="wi"
+            ><span class="ic"><i class="fa-solid fa-wallet"></i></span
+          ></span>
+          <button class="ib kb" aria-label="Wallet actions">
+            <span class="ic"
+              ><i class="fa-solid fa-ellipsis-vertical"></i
+            ></span>
           </button>
         </div>
-      </form>
-    </dialog>
-
-    <!-- ====================== Access Dialog ====================== -->
-    <dialog class="dialog-box" id="access-dialog">
-      <form id="access-form" method="dialog">
-        <h3 id="access-title"></h3>
-
-        <div class="input-group">
-          <label for="access-wallet">Verify Your Identity</label>
-          <input
-            type="password"
-            id="access-wallet"
-            name="access-wallet"
-            autocomplete="current-password"
-            placeholder="Enter Password Here..."
-          />
-          <p class="warning-text" id="access-warning-text"></p>
-        </div>
-
-        <div class="dialog-btn">
-          <button
-            onclick="
-              document.getElementById('access-wallet').value = '';
-              document.getElementById('access-warning-text').innerHTML = '';
-              document.getElementById('access-dialog').close();
-            "
-            class="btn-cancel"
-            type="button"
-          >
-            <i class="fa-solid fa-xmark"></i> Cancel
-          </button>
-          <button class="btn-save" type="submit">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i> Access Wallet
-          </button>
-        </div>
-      </form>
-    </dialog>
-    <!-- ====================== Login Dialog ====================== -->
-    <dialog class="dialog-box" id="login-dialog">
-      <form id="login-form" method="dialog">
-        <h3 id="login-title">Log In To Your Account</h3>
-
-        <div class="input-group">
-          <label for="login-email">Enter Email</label>
-          <input
-            type="email"
-            id="login-email"
-            name="login-email"
-            placeholder="example@gmail.com"
-          />
-          <p class="warning-text" id="login-email-warning-text"></p>
-        </div>
-
-        <div class="input-group">
-          <label for="login-password">Enter password</label>
-          <input
-            type="password"
-            id="login-password"
-            name="login-password"
-            autocomplete="current-password"
-            placeholder="Enter Password Here..."
-          />
-          <p class="warning-text" id="login-password-warning-text"></p>
-        </div>
-
-        <div class="dialog-btn2">
-          <button
-            class="to-register"
-            style="font-size: 11px"
-            type="button"
-            onclick="
-              document.getElementById('login-dialog').close();
-              document.getElementById('register-dialog').showModal();
-              document.getElementById('login-email').value = '';
-              document.getElementById('login-password').value = '';
-              document.getElementById('login-email-warning-text').innerHTML =
-                '';
-              document.getElementById('login-password-warning-text').innerHTML =
-                '';
-            "
-          >
-            <i class="fa-solid fa-user-plus"></i>&nbsp;Register Account
-          </button>
-          <button class="btn-save" type="submit">
-            <i class="fa-solid fa-right-to-bracket"></i>&nbsp;Log In
-          </button>
-        </div>
-      </form>
-    </dialog>
-
-    <!-- ====================== Register Dialog ====================== -->
-    <dialog class="dialog-box" id="register-dialog">
-      <form id="register-form" method="dialog">
-        <h3 id="register-title">Register An Account</h3>
-
-        <div class="input-group">
-          <label for="register-email">Enter Email</label>
-          <input
-            type="email"
-            id="register-email"
-            name="register-email"
-            placeholder="example@gmail.com"
-          />
-          <p class="warning-text" id="register-email-warning-text"></p>
-        </div>
-
-        <div class="input-group">
-          <label for="register-password">Enter password</label>
-          <input
-            type="password"
-            id="register-password"
-            name="register-password"
-            autocomplete="new-password"
-            placeholder="Enter Password Here..."
-          />
-          <p class="warning-text" id="register-password-warning-text"></p>
-        </div>
-
-        <div class="dialog-btn2">
-          <button
-            class="to-register"
-            style="font-size: 11px"
-            type="button"
-            onclick="
-              document.getElementById('register-dialog').close();
-              document.getElementById('login-dialog').showModal();
-              document.getElementById('register-email').value = '';
-              document.getElementById('register-password').value = '';
-              document.getElementById('register-email-warning-text').innerHTML =
-                '';
-              document.getElementById(
-                'register-password-warning-text',
-              ).innerHTML = '';
-            "
-          >
-            <i class="fa-solid fa-right-to-bracket"></i>&nbsp;Login Account
-          </button>
-
-          <button class="btn-save" type="submit">
-            <i class="fa-solid fa-user-plus"></i>&nbsp;Register
-          </button>
-        </div>
-      </form>
-    </dialog>
-    <!-- Settings Dialog Box -->
-    <dialog class="dialog-box" id="settings-dialog">
-      <form id="settings-form" method="dialog">
-        <h3 id="settings-title">Settings</h3>
-
-        <!-- Round PFP and Email Label Section -->
-        <div class="input-group">
-          <img src="" alt="Profile Picture" class="pfp" id="settings-pfp" />
-          <div class="email-container">
-            <div class="inner-email">Email Address</div>
-            <h6 class="inner-email" id="settings-email">user@example.com</h6>
-          </div>
-        </div>
-
-        <!-- Password Buttons Row -->
-        <div class="dialog-btn" style="margin-right: 30px; margin-bottom: 20px">
-          <button
-            class="btn-save"
-            type="button"
-            style="width: 100%; font-size: 12px"
-            onclick="document.getElementById('change-dialog').showModal()"
-          >
-            <i class="fa-solid fa-retweet"></i>&nbsp;Change Password
-          </button>
-          <button
-            class="btn-save"
-            type="button"
-            style="width: 100%; font-size: 12px"
-            id="open-manage"
-          >
-            <i class="fa-solid fa-key"></i>&nbsp;Manage Passwords
-          </button>
-        </div>
-
-        <!-- Dropdown Menu: Change Theme -->
-        <div class="input-group">
-          <label for="settings-theme">Theme</label>
-          <select
-            id="settings-theme"
-            name="settings-theme"
-            class="dropdown-cat"
-          >
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
-        </div>
-
-        <!-- Dropdown Menu: Change Metrics (Default is Monthly) -->
-        <div class="input-group">
-          <label for="settings-metrics">Metrics Interval</label>
-          <select
-            id="settings-metrics"
-            name="settings-metrics"
-            class="dropdown-cat"
-          >
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly" selected>Monthly</option>
-            <option value="yearly">Yearly</option>
-          </select>
-        </div>
-
-        <!-- Log Out Button -->
-        <div
-          class="dialog-btn"
-          style="margin-top: 2px; margin-bottom: 12px; justify-content: center"
-        >
-          <button
-            class="btn-dlt"
-            type="button"
-            width="100%"
-            onclick="
-              localStorage.removeItem('authToken');
-              document.getElementById('login-dialog').showModal();
-              document.getElementById('settings-dialog').close();
-            "
-          >
-            <i class="fa-solid fa-right-from-bracket"></i>&nbsp;Log Out
-          </button>
-          <button class="btn-save" id="apply-changes" width="100%">
-            <i class="fa-solid fa-floppy-disk"></i>&nbsp;Apply
-          </button>
-        </div>
-
-        <button
-          class="close"
-          id="close"
-          onclick="
-            document.getElementById('settings-dialog').close();
-            document.getElementById('whitelist-email').value = '';
-          "
-        >
-          <i class="fa-solid fa-circle-xmark" style="color: rgb(210, 5, 5)"></i>
-        </button>
-      </form>
-    </dialog>
-    <!-- ====================== Change PW Dialog ====================== -->
-    <dialog class="dialog-box" id="change-dialog">
-      <form id="change-form" method="dialog">
-        <h3>Change your account password</h3>
-
-        <div class="input-group">
-          <label for="old-password">Enter old password</label>
-          <input
-            type="password"
-            id="old-password"
-            name="old-password"
-            placeholder="Enter Password Here..."
-          />
-          <p class="warning-text" id="old-warning-text"></p>
-        </div>
-
-        <div class="input-group">
-          <label for="new-password">Enter new password</label>
-          <input
-            type="password"
-            id="new-password"
-            name="new-password"
-            placeholder="Enter Password Here..."
-          />
-          <p class="warning-text" id="new-warning-text"></p>
-        </div>
-
-        <div class="dialog-btn">
-          <button
-            onclick="
-              document.getElementById('old-password').value = '';
-              document.getElementById('old-warning-text').innerHTML = '';
-              document.getElementById('new-password').value = '';
-              document.getElementById('new-warning-text').innerHTML = '';
-              document.getElementById('change-dialog').close();
-            "
-            class="btn-cancel"
-            type="button"
-          >
-            <i class="fa-solid fa-xmark"></i> Cancel
-          </button>
-          <button class="btn-save" type="submit">
-            <i class="fa-solid fa-retweet"></i>&nbsp;Change Passsword
-          </button>
-        </div>
-      </form>
-    </dialog>
-
-    <!-- ====================== Manage PW Dialog ====================== -->
-    <dialog class="dialog-box" id="manage-dialog">
-      <h3 style="text-align: center; margin-bottom: 20px">
-        Manage Wallet Passwords
-      </h3>
-      <button
-        class="password-close"
-        onclick="document.getElementById('manage-dialog').close()"
-      >
-        <i class="fa-solid fa-circle-xmark" style="color: rgb(210, 5, 5)"></i>
-      </button>
-      <div class="password-card">
-        <div class="password-headers">
-          <div>Wallet</div>
-          <div>Password</div>
-          <div>View</div>
-        </div>
-        <div style="height: 1px; background: #222633; margin: 6px 0"></div>
-        <div class="password-scroll">
-          <div class="password-details" id="password-details"></div>
+        <div class="wn" data-bind="name">Wallet name</div>
+        <div class="mu" data-bind="type">Account type</div>
+        <div class="amt">
+          <span data-bind="bal">RM 0,000.00</span>
+          <span class="chip" data-bind="cur">MYR</span>
         </div>
       </div>
-    </dialog>
+    </template>
 
-    <!-- ====================== View Wallets Dialog ====================== -->
-    <dialog class="dialog-box" id="wallets-dialog">
-      <h3 style="text-align: center; margin-bottom: 20px">View All Wallets</h3>
-      <button
-        class="wallet-close"
-        onclick="document.getElementById('wallets-dialog').close()"
-      >
-        <i class="fa-solid fa-circle-xmark" style="color: rgb(210, 5, 5)"></i>
-      </button>
-      <div class="wallet-scroll">
-        <div class="view-wallets-grid" id="all-wallets-grid"></div>
+    <!-- spending donut card -->
+    <template id="t-donut">
+      <div class="sh">
+        <div>
+          <h2>Spending</h2>
+          <span class="mu" data-bind="period">Last 30 days</span>
+        </div>
+        <div class="seg">
+          <button data-d="1">Daily</button><button data-d="7">Weekly</button
+          ><button data-d="30">Monthly</button
+          ><button data-d="365">Yearly</button>
+        </div>
       </div>
-    </dialog>
-
-    <!-- ====================== Filter Dialog ====================== -->
-    <dialog class="dialog-box" id="filter-dialog">
-      <form id="filter-form" method="dialog">
-        <div class="filter-scroll" style="overflow-y: auto; max-height: 80vh">
-          <h3 style="text-align: center; margin-bottom: 20px">
-            Filter Transactions
-          </h3>
-          <button
-            class="password-close"
-            type="button"
-            onclick="
-              document.getElementById('filter-row').value = '';
-              document.getElementById('filter-date').value = '';
-              document.getElementById('filter-tag').value = '';
-              document.getElementById('filter-cat').value = '';
-              document.getElementById('operator').value = '&gt;';
-              document.getElementById('filter-amount').value = '';
-              document.getElementById('filter-wallet').value = '';
-              document.getElementById('total-filter-amount').textContent =
-                'RM0.00';
-              document.getElementById('filter-details').innerHTML = '';
-              document.getElementById('filter-dialog').close();
-            "
-          >
-            <i
-              class="fa-solid fa-circle-xmark"
-              style="color: rgb(210, 5, 5)"
-            ></i>
-          </button>
-
-          <div class="filter-input">
-            <div class="input-group">
-              <label for="filter-row">Limit Rows</label>
-              <input
-                type="number"
-                id="filter-row"
-                name="filter-row"
-                placeholder="Enter number of rows..."
-              />
-            </div>
-            <div class="input-group">
-              <label for="filter-date">Date</label>
-              <input type="date" id="filter-date" name="filter-date" />
-            </div>
-
-            <div class="input-group">
-              <label for="filter-tag">Tag</label>
-              <input
-                type="text"
-                id="filter-tag"
-                name="filter-tag "
-                placeholder="e.g. Salary, Food, Transport"
-              />
-            </div>
-
-            <div class="input-group">
-              <label for="filter-cat">Category</label>
-              <select id="filter-cat" class="dropdown-cat">
-                <option value="">None</option>
-                <option value="Income">Income</option>
-                <option value="Expense">Expense</option>
-                <option value="Food">Food</option>
-                <option value="Transportation">Transportation</option>
-                <option value="Shopping">Shopping</option>
-                <option value="Entertainment">Entertainment</option>
-                <option value="Bills">Bills</option>
-                <option value="Investments">Investments</option>
-                <option value="Healthcare">Healthcare</option>
-                <option value="Groceries">Groceries</option>
-                <option value="Transfer In">Transfer In</option>
-                <option value="Transfer Out">Transfer Out</option>
-                <option value="Others">Others</option>
-              </select>
-            </div>
-
-            <div class="input-group">
-              <label for="filter-amount">Amount</label>
-              <div style="display: flex; gap: 0px; align-items: center">
-                <select id="operator" class="dropdown-cat" style="width: 60px">
-                  <option value="=">=</option>
-                  <option value="&gt;">&gt;</option>
-                  <option value="&gt;=">&gt;=</option>
-                  <option value="&lt;">&lt;</option>
-                  <option value="&lt;=">&lt;=</option>
-                </select>
-                <input
-                  type="number"
-                  id="filter-amount"
-                  name="filter-amount"
-                  placeholder="Enter Amount Here..."
-                  style="flex: 1"
-                />
-              </div>
-            </div>
-
-            <div class="input-group">
-              <label for="filter-wallet">Wallet</label>
-              <input
-                type="text"
-                id="filter-wallet"
-                name="filter-wallet"
-                placeholder="Enter Wallet Name..."
-              />
-            </div>
-          </div>
-          <div
-            class="dialog-btn"
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              margin-bottom: 20px;
-              width: 100%;
-              box-sizing: border-box;
-            "
-          >
-            <div class="total" style="text-align: left">
-              <div class="label">Total Amount</div>
-              <div class="value" id="total-filter-amount">RM0.00</div>
-            </div>
-            <button
-              class="btn-save"
-              id="apply-filter"
-              type="submit"
-              style="height: 35px; align-items: center"
-            >
-              <i class="fa-solid fa-floppy-disk"></i>&nbsp;Apply
-            </button>
-            <button
-              class="btn-save"
-              id="report-btn"
-              type="button"
-              style="height: 35px; align-items: center"
-            >
-              <i class="fa-solid fa-print"></i>&nbsp;Report
-            </button>
-          </div>
-          <div class="table-card" id="filter-table-card">
-            <div class="table-headers">
-              <div>Index</div>
-              <div>Date</div>
-              <div>Tags</div>
-              <div>Category</div>
-              <div>Amount</div>
-              <div>Wallet</div>
-            </div>
-            <div style="height: 1px; background: #222633; margin: 6px 0"></div>
-            <div
-              class="table-scroll"
-              id="filter-table-scroll"
-              style="overflow-y: auto; max-height: 300px"
-            >
-              <div class="table-details" id="filter-details"></div>
-            </div>
+      <div class="dn">
+        <div class="dnw">
+          <svg viewBox="0 0 240 240"></svg>
+          <div class="ctr">
+            <span class="mu">Total spent</span><b data-bind="spent">RM 0.00</b>
           </div>
         </div>
-      </form>
-    </dialog>
-    <!-- Verification Dialog -->
-    <dialog class="dialog-box" id="verify-dialog">
-      <form id="verify-form" method="dialog">
-        <h3>Verify Your Email</h3>
+        <div class="lgw">
+          <div class="lg"></div>
+          <span class="mu" data-nodata hidden>No spending in this period.</span>
+        </div>
+      </div>
+    </template>
 
-        <div class="input-group">
-          <label for="old-password">Enter Verification Code</label>
-          <input
-            type="number"
-            id="verify-code"
-            name="verify-code"
-            placeholder="Enter Verification Code Here..."
+    <!-- donut legend row -->
+    <template id="t-leg">
+      <div>
+        <i></i><span data-bind="name">Category</span
+        ><span data-bind="amt">RM 0.00</span
+        ><span class="p" data-bind="pct">0.0%</span>
+      </div>
+    </template>
+
+    <!-- records card: filters + scrollable table -->
+    <template id="t-records">
+      <div class="sh">
+        <h2>Financial records</h2>
+        <span class="mu" data-bind="count">0 records</span>
+      </div>
+      <div class="fl">
+        <div class="sr">
+          <span class="ic"><i class="fa-solid fa-magnifying-glass"></i></span
+          ><input
+            data-f="q"
+            placeholder="Search description"
+            aria-label="Search description"
           />
-          <p class="warning-text" id="verify-warning-text"></p>
         </div>
+        <select data-f="w" aria-label="Wallet">
+          <option value="">All wallets</option>
+        </select>
+        <select data-f="t" aria-label="Type">
+          <option value="">All types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <select data-f="c" aria-label="Category">
+          <option value="">All categories</option>
+        </select>
+        <input type="date" data-f="from" aria-label="From date" />
+        <input type="date" data-f="to" aria-label="To date" />
+      </div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th><button data-k="date">Date</button></th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Wallet</th>
+              <th>Type</th>
+              <th class="n"><button data-k="amount">Amount</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="ft">
+        <span data-bind="shown"></span
+        ><button class="btn" data-act="more">Show more</button>
+      </div>
+    </template>
 
-        <div class="dialog-btn">
-          <button id="send-again" class="btn-save" type="button">
-            <i class="fa-solid fa-paper-plane"></i> Send Again
-          </button>
-          <button class="btn-save" type="submit">
-            <i class="fa-solid fa-circle-check"></i>&nbsp;Verify
-          </button>
-        </div>
-      </form>
-    </dialog>
+    <!-- table row -->
+    <template id="t-row">
+      <tr style="cursor: pointer">
+        <td><span data-bind="date">1 Jan 2026</span></td>
+        <td>
+          <span data-bind="desc">Description placeholder</span
+          ><small class="mw mu" data-bind="wallet">Wallet</small>
+        </td>
+        <td><span class="dot"></span><span data-bind="cat">Category</span></td>
+        <td class="mu"><span data-bind="wallet">Wallet name</span></td>
+        <td>
+          <span class="ty"
+            ><span class="ic"></span><span data-bind="type">Expense</span></span
+          >
+        </td>
+        <td class="n"><span data-bind="amt">RM 0.00</span></td>
+      </tr>
+    </template>
+
+    <!-- empty state row -->
+    <template id="t-empty">
+      <tr>
+        <td colspan="6" class="emp">
+          <b>No records match these filters</b>Try a different search or
+          <button class="g" data-act="clear">clear all filters</button>.
+        </td>
+      </tr>
+    </template>
   </body>
 </html>
