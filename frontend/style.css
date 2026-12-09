@@ -5,7 +5,7 @@
   color-scheme: dark;
   --bg: #131514;
   --s1: #1a1d1b;
-  --s2: #212522;
+  --s2: #2c302d;
   --bd: #2c302d;
   --tx: #e9ece8;
   --mu: #8d948f;
@@ -26,7 +26,7 @@
   color-scheme: light;
   --bg: #f3f4f1;
   --s1: #fff;
-  --s2: #eceee9;
+  --s2: #d5dbce;
   --bd: #dcdfd9;
   --tx: #161a17;
   --mu: #636b65;
@@ -205,6 +205,9 @@ h2 {
 }
 .r {
   color: var(--r);
+}
+.y {
+  color: var(--y);
 }
 .top {
   display: flex;
@@ -871,11 +874,11 @@ dialog::backdrop {
    are clamp()-based on viewport height/width, so cards and text shrink on laptops and grow on big monitors with no gaps.
    The records card takes all remaining height and its table scrolls inside it. */
   :root {
-    --fs: clamp(10.5px, min(1.4vh, 0.9vw), 14px);
-    --pad: clamp(8px, 1.5vh, 16px);
-    --gap: clamp(8px, 1.4vh, 14px);
-    --dn: clamp(110px, min(27vh, 19vw), 280px);
-    --tmin: clamp(180px, 30vh, 280px);
+    --fs: clamp(12.6px, min(1.68vh, 1.08vw), 16.8px);
+    --pad: clamp(9.6px, 1.8vh, 19.2px);
+    --gap: clamp(9.6px, 1.68vh, 16.8px);
+    --dn: clamp(132px, min(32.4vh, 22.8vw), 336px);
+    --tmin: clamp(216px, 36vh, 336px);
     --sw: clamp(170px, 13vw, 200px);
   }
   * {
@@ -916,13 +919,130 @@ dialog::backdrop {
     min-height: 0;
   }
   .top {
+    gap: 14.4px;
     margin-bottom: var(--gap);
   }
   .sh {
+    gap: 12px;
     margin-bottom: calc(var(--gap) * 0.7);
   }
   .card {
     padding: var(--pad);
+    border-radius: 16.8px;
+  }
+  .sec {
+    margin-top: 28.8px;
+  }
+  .tot {
+    gap: 19.2px;
+  }
+  .big {
+    gap: 9.6px;
+  }
+  .chg {
+    gap: 7.2px;
+    margin-top: 7.2px;
+  }
+  .w .amt {
+    font-size: 26.4px;
+    margin-top: 21.6px;
+  }
+  #all-wallets {
+    grid-template-columns: repeat(auto-fill, clamp(210px, 18vw, 270px));
+  }
+  #home-wallets {
+    grid-auto-columns: clamp(210px, 18vw, 270px);
+  }
+  .chip,
+  .ty {
+    font-size: 14.4px;
+  }
+  .chip {
+    padding: 1.2px 9.6px;
+  }
+  .ty {
+    gap: 4.8px;
+    padding: 2.4px 10.8px 2.4px 7.2px;
+  }
+  .ty .ic {
+    width: 14.4px;
+    height: 14.4px;
+    font-size: 12px;
+  }
+  .menu {
+    min-width: 192px;
+    padding: 6px;
+    border-radius: 12px;
+  }
+  .menu button {
+    padding: 9.6px 12px;
+    border-radius: 8.4px;
+  }
+  .seg {
+    border-radius: 12px;
+    padding: 3.6px;
+  }
+  .seg button {
+    padding: 6px 14.4px;
+    border-radius: 8.4px;
+  }
+  .dn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+    justify-items: center;
+  }
+  .lg {
+    gap: 2.4px;
+  }
+  .lg div {
+    grid-template-columns: 14.4px minmax(0, 1fr) auto 57.6px;
+    gap: 12px;
+    padding: 8.4px 9.6px;
+    border-radius: 9.6px;
+  }
+  .lg i {
+    width: 12px;
+    height: 12px;
+  }
+  .dot {
+    width: 9.6px;
+    height: 9.6px;
+    margin-right: 9.6px;
+  }
+  .stats > div {
+    padding-inline: 24px;
+  }
+  .logo .lgo {
+    width: 33.6px;
+    height: 33.6px;
+    border-radius: 9.6px;
+  }
+  .av {
+    width: 38.4px;
+    height: 38.4px;
+    font-size: 14.4px;
+  }
+  dialog {
+    width: min(504px, 92vw);
+    padding: 28.8px;
+    border-radius: 19.2px;
+  }
+  .fm {
+    gap: 16.8px;
+  }
+  .fm label {
+    gap: 7.2px;
+  }
+  .fm .ac {
+    gap: 9.6px;
+    margin-top: 7.2px;
+  }
+  .crumb {
+    gap: 4.8px;
+    margin-bottom: 12px;
+  }
+  .tg {
+    padding: 16.8px 0;
   }
   /* home */
   .hg {
@@ -1006,6 +1126,7 @@ dialog::backdrop {
   .seg button {
     padding: 0.3em 0.8em;
   }
+
   /* cards */
   .tot {
     padding: calc(var(--pad) * 0.8) calc(var(--pad) * 1.2);
@@ -1068,18 +1189,19 @@ dialog::backdrop {
     justify-content: center;
   }
   .hr .dnw {
-    width: var(--dn);
-    height: var(--dn);
+    width: min(var(--dn), 100%);
+    height: auto;
+    aspect-ratio: 1;
   }
   .hr .ctr b {
     font-size: calc(var(--fs) * 1.35);
   }
   .hr .lg div {
-    padding: clamp(3px, 0.7vh, 8px) 0.6em;
+    padding: clamp(3.6px, 0.84vh, 9.6px) 0.6em;
   }
 
   #settings-card {
-    max-width: 50%;
+    max-width: 60%;
   }
 }
 @media (max-width: 380px) {
@@ -1180,6 +1302,7 @@ th button[data-dir="1"]::after {
   }
 }
 
+/* ---- added manually ---- */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;

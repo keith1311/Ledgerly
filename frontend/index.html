@@ -53,19 +53,19 @@
         <div class="sp"></div>
 
         <div class="prof">
-          <span class="av">AT</span>
+          <span class="av" id="profile-avatar">AT</span>
           <div>
-            <div>Alex Tan</div>
-            <small class="mu">Personal</small>
+            <div id="profile-name">Alex Tan</div>
+            <small class="mu" id="profile-wallets">x wallets</small>
           </div>
         </div>
       </aside>
 
       <!-- ============ MAIN: one <section class="view"> is visible at a time.
        While data loads, <main> has .loading and every [data-bind] shows as a skeleton block. ============ -->
-      <main id="main" class="fit loading">
+      <main id="main" class="fit">
         <!-- ---------- HOME ---------- -->
-        <section class="view" id="v-home" hidden>
+        <section class="view" id="v-home">
           <header class="top">
             <div>
               <h1>Overview</h1>
@@ -78,18 +78,11 @@
           </header>
           <div class="hg">
             <div class="hl">
-              <div class="card tot">
+              <div class="card tot" style="padding-bottom: 1rem">
                 <div>
                   <span class="mu">Total balance · shown in MYR</span>
                   <div class="big">
                     <span data-bind="balance">RM 00,000.00</span>
-                    <button
-                      class="ib"
-                      data-act="eye"
-                      aria-label="Toggle balance visibility"
-                    >
-                      <span class="ic"><i class="fa-solid fa-eye"></i></span>
-                    </button>
                   </div>
                 </div>
                 <div class="chg" id="home-chg">
@@ -225,6 +218,7 @@
     </div>
 
     <!-- ============ OVERLAYS ============ -->
+     <!-- Create Wallet -->
     <dialog id="dlg">
       <form method="dialog" class="fm" id="wf">
         <h2 id="dt">Create wallet</h2>
@@ -264,6 +258,10 @@
     <div class="tip" id="tip" hidden>
       <b id="tn"></b><br /><span id="tv"></span>
     </div>
+
+    <!-- Edit Wallet -->
+
+    <!-- Delete Wallet -->
 
     <!-- ============ TEMPLATES (cloned by JS and filled with data) ============ -->
 

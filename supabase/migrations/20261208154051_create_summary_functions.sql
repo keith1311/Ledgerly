@@ -229,8 +229,4 @@ AS $$
         WHERE w.user_id = (SELECT auth.uid())
           AND t.date > selected_date
     )
-
-    SELECT
-        wallet_totals.current_total - transaction_changes.net_change
-    FROM wallet_totals, transaction_changes;
 $$;
