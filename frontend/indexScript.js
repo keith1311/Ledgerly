@@ -1,6 +1,150 @@
 import { supabase } from "./supabase.js";
 let records = 100;
 let P = 30;
+let sortKey = "date";
+let sortDirection = "desc";
+const TODAY = new Date();
+
+// our icon names -> Font Awesome names
+const FA = { off: "eye-slash", up: "arrow-up", down: "arrow-down" };
+
+// Temp Data
+const headerData = {
+  userdata: {
+    user_id: "uuid-001",
+    name: "Keith Low",
+    balance: 15000,
+    wallet: "4 wallets",
+  },
+
+  pastTotal: {
+    total: 15000,
+  },
+};
+
+const walletData = [
+  {
+    id: "uuid-001",
+    name: "Maybank",
+    balance: 5000.0,
+    color: "#1E90FF",
+    pin: true,
+  },
+  {
+    id: "uuid-002",
+    name: "Wise",
+    balance: 1200.0,
+    color: "#9B59B6",
+    pin: false,
+  },
+  {
+    id: "uuid-003",
+    name: "Cash",
+    balance: 250.0,
+    color: "#2ECC71",
+    pin: false,
+  },
+  {
+    id: "uuid-004",
+    name: "Touch 'n Go",
+    balance: 850.0,
+    color: "#F39C12",
+    pin: true,
+  },
+  {
+    id: "uuid-005",
+    name: "ETF",
+    balance: 5000.0,
+    color: "#46f312",
+    pin: false,
+  },
+];
+
+const CAT = {
+  Income: "#2ECC71",
+  Essential: "#F39C12",
+  Food: "#E67E22",
+  Transport: "#3498DB",
+  Shopping: "#9B59B6",
+  Entertainment: "#E74C3C",
+  Bills: "#34495E",
+  "Transfer In": "#1ABC9C",
+  "Transfer Out": "#F1C40F",
+};
+const transactionData = {
+  transactions: [
+    {
+      id: "uuid-001",
+      wallet_name: "Maybank",
+      category: "Income",
+      amount: 4500.0,
+      date: "2026-12-01",
+      tags: "Monthly salary",
+    },
+    {
+      id: "uuid-002",
+      wallet_name: "Wise",
+      category: "Essential",
+      amount: 85.5,
+      date: "2026-12-03",
+      tags: "Groceries",
+    },
+    {
+      id: "uuid-003",
+      wallet_name: "Maybank",
+      category: "Food",
+      amount: 25.0,
+      date: "2026-12-05",
+      tags: "Lunch",
+    },
+    {
+      id: "uuid-004",
+      wallet_name: "TNG",
+      category: "Transfer Out",
+      amount: 200.0,
+      date: "2026-12-06",
+      tags: "Transfer to Wise",
+    },
+  ],
+  total: 1200,
+};
+
+const donutData = {
+  categories: [
+    ["Food", 450.0],
+    ["Transport", 120.0],
+    ["Shopping", 300.0],
+    ["Entertainment", 80.0],
+    ["Bills", 250.0],
+  ],
+  total: 1200.0,
+};
+
+/* ---- Page Process ---- */
+if (!location.hash) {
+  location.hash = "home";
+}
+function navigate() {
+  const page = window.location.hash.slice(1);
+
+  $("#v-home").hidden = page !== "home";
+  $("#v-wallets").hidden = page !== "wallets";
+  $("#v-settings").hidden = page !== "settings";
+
+  if (page === "home") {
+    renderHeader(headerData.userdata, headerData.pastTotal);
+    renderWallets($("#home-wallets"), walletData);
+    renderDonut($("#home-donut"), donutData);
+    renderTransactionsTable($("#home-records"), walletData, CAT);
+    renderTransactions($("tbody"), transactionData);
+  } else if (page === "wallets") {
+    renderWallets($("#all-wallets"), walletData);
+  }
+}
+
+navigate();
+window.addEventListener("hashchange", navigate);
+
 /* ---- Helpers ---- */
 
 // Find the FIRST element that matches a CSS selector (inside "root", or the whole page)
@@ -36,9 +180,6 @@ function bind(root, m) {
   }
 }
 
-// our icon names -> Font Awesome names
-const FA = { off: "eye-slash", up: "arrow-up", down: "arrow-down" };
-
 // Swap the icon inside an element
 function icon(el, n) {
   const s = $(".ic", el);
@@ -56,8 +197,6 @@ const menu = $("#menu");
 const tip = $("#tip");
 
 /* ---- Fetch data ---- */
-const TODAY = new Date();
-
 async function fetchUser() {
   const { user, error } = await supabase.auth.getUser();
   if (error) {
@@ -76,16 +215,88 @@ async function fetchWallet() {
   return wallets;
 }
 
-async function fetchTransactions(amt) {
+async function fetchTransactions() {
   const { tx, txError } = await supabase
     .from("transactions")
     .select("*")
-    .limit(amt);
+    .limit(records)
+    .order("date", {
+      ascending: false,
+    });
   if (txError) {
     console.error("Error fetching transactions:", txError);
     return [];
   }
   return tx;
+}
+
+// Filter Records
+
+async function fetchFilterRecords(
+  tags,
+  wallet,
+  type,
+  category,
+  startDate,
+  endDate,
+) {
+  let query = supabase.from("transactions").select(
+    `
+      *,
+      wallets (
+        name
+      )
+    `,
+  );
+
+  // Filter by transaction description / tags
+  if (tags) {
+    query = query.ilike("tags", `%${tags}%`);
+  }
+
+  // Filter by wallet name through the relationship
+  if (wallet) {
+    query = query.eq("wallets.name", wallet);
+  }
+
+  // Filter by transaction type
+  if (type === "Income") {
+    query = query.eq("category", "Income");
+  } else if (type === "Expense") {
+    query = query.not(
+      "category",
+      "in",
+      '("Income","Transfer In","Transfer Out")',
+    );
+  } else if (type === "Transfer") {
+    query = query.in("category", ["Transfer In", "Transfer Out"]);
+  }
+
+  // Filter by specific category
+  if (category) {
+    query = query.eq("category", category);
+  }
+
+  // Filter by date range
+  if (startDate) {
+    query = query.gte("date", startDate);
+  }
+
+  if (endDate) {
+    query = query.lte("date", endDate);
+  }
+
+  // Execute query
+  const { data, error, count } = await query.order("date", {
+    ascending: false,
+  });
+
+  if (error) {
+    console.error("Error fetching filtered records:", error);
+    return null;
+  }
+
+  return data;
 }
 
 async function fetchDonutData(days) {
@@ -212,32 +423,32 @@ function renderHeader(userdata, pastTotal) {
   });
 }
 
-const headerData = {
-  userdata: {
-    user_id: "uuid-001",
-    name: "Keith Low",
-    balance: 15000,
-    wallet: "4 wallets",
-  },
-
-  pastTotal: {
-    total: 15000,
-  },
-};
-
-renderHeader(headerData.userdata, headerData.pastTotal);
-
 function renderWallets(host, wallets) {
   host.innerHTML = "";
   for (const w of wallets) {
     const c = tpl("t-wallet");
     bind(c, {
       name: w.name,
-      type: "Current Account",
+      purpose: "Savings",
       bal: fmt(w.balance, "MYR"),
       cur: "MYR",
     });
-    $(".st", c).href = "#wallet-" + w.id;
+
+    if (w.pin) {
+      const element = $("[data-bind='name']", c);
+      const pin = document.createElement("i");
+
+      pin.className = "fa-solid fa-thumbtack";
+      pin.style.marginLeft = "6px";
+
+      element.appendChild(pin);
+    }
+
+    if (host === $("#home-wallets")) {
+      $(".st", c).href = "wallet.html?id=" + w.id + "&from=home";
+    } else if (host === $("#all-wallets")) {
+      $(".st", c).href = "wallet.html?id=" + w.id + "&from=wallets";
+    }
     $(".st", c).setAttribute("aria-label", "Open " + w.name);
     $(".wi", c).style.cssText = "background:" + w.color + "22;color:" + w.color;
 
@@ -261,54 +472,183 @@ function renderWallets(host, wallets) {
     };
     host.appendChild(c);
   }
+
+  document.onclick = function (e) {
+    if (!e.target.closest("#menu")) {
+      closeMenu();
+    }
+  };
 }
 
-const walletData = [
-  {
-    id: "uuid-001",
-    name: "Maybank",
-    balance: 5000.0,
-    color: "#1E90FF",
-  },
-  {
-    id: "uuid-002",
-    name: "Wise",
-    balance: 1200.0,
-    color: "#9B59B6",
-  },
-  {
-    id: "uuid-003",
-    name: "Cash",
-    balance: 250.0,
-    color: "#2ECC71",
-  },
-  {
-    id: "uuid-004",
-    name: "Touch 'n Go",
-    balance: 850.0,
-    color: "#F39C12",
-  },
-  {
-    id: "uuid-005",
-    name: "ETF",
-    balance: 5000.0,
-    color: "#46f312",
-  },
-];
-
-renderWallets($("#home-wallets"), walletData);
-
-function renderTransactionsTable(host) {
+function renderTransactionsTable(host, w, cat) {
   host.innerHTML = "";
   const table = tpl("t-records");
+  const walletNames = w;
+  const categoriesName = Object.keys(cat);
+
+  if (sortKey === "date" && sortDirection === "desc") {
+    $("th button[data-k='date']", table).innerHTML =
+      'Date <i class="fa-solid fa-arrow-down"></i>';
+  } else if (sortKey === "date" && sortDirection === "asc") {
+    $("th button[data-k='date']", table).innerHTML =
+      'Date <i class="fa-solid fa-arrow-up"></i>';
+  }
   host.appendChild(table);
+
+  const walletOption = $("select[data-f='w']", host);
+  const categoryOption = $("select[data-f='c']", host);
+
+  const wallets = new Set();
+  const categories = new Set();
+
+  // Collect unique wallets and categories
+  for (const wallet of walletNames) {
+    if (wallet.name) wallets.add(wallet.name);
+  }
+
+  for (const category of categoriesName) {
+    if (category) categories.add(category);
+  }
+
+  // Add unique wallet options
+  for (const wallet of wallets) {
+    walletOption.add(new Option(wallet, wallet));
+  }
+
+  for (const category of categories) {
+    categoryOption.add(new Option(category, category));
+  }
+
+  // Listen to the sort button
+  for (const button of $$("th button", host)) {
+    button.onclick = function () {
+      const key = button.dataset.k;
+
+      // Determine sorting direction
+      if (sortKey === key) {
+        sortDirection = sortDirection === "asc" ? "desc" : "asc";
+      } else {
+        sortKey = key;
+        sortDirection = "desc";
+      }
+
+      // Update button appearance
+      for (const b of $$("th button", host)) {
+        b.classList.remove("on");
+
+        const label = b.dataset.k === "date" ? "Date" : "Amount";
+        b.textContent = label;
+      }
+
+      button.classList.add("on");
+
+      const arrow = sortDirection === "asc" ? "up" : "down";
+      const label = key === "date" ? "Date" : "Amount";
+
+      button.innerHTML = `${label} <i class="fa-solid fa-arrow-${arrow}"></i>`;
+
+      // Sort and render
+      const sortedData = sortTransactions(
+        transactionData.transactions,
+        sortKey,
+        sortDirection,
+      );
+
+      renderTransactions($("tbody", host), {
+        transactions: sortedData,
+        total: transactionData.total,
+      });
+    };
+  }
+  // Show mroe records
+  host.onclick = function (e) {
+    const more = e.target.closest("[data-act='more']");
+    if (more) {
+      records += 100;
+      renderTransactions($("tbody", transactionData));
+    }
+  };
+
+  // Filter records
+  const filters = {
+    q: "",
+    wallet: "",
+    type: "",
+    category: "",
+    startDate: "",
+    endDate: "",
+  };
+
+  let filterTimeout;
+  let latestFilterId = 0;
+
+  host.oninput = function (e) {
+    const element = e.target.dataset.f;
+    if (!element) return;
+
+    clearTimeout(filterTimeout);
+
+    latestFilterId++;
+    const currentFilterId = latestFilterId;
+
+    filterTimeout = setTimeout(
+      async function () {
+        if (element === "q") {
+          filters.q = e.target.value.toLowerCase().trim();
+        } else if (element === "w") {
+          filters.wallet = e.target.value;
+        } else if (element === "t") {
+          filters.type = e.target.value;
+        } else if (element === "c") {
+          filters.category = e.target.value;
+        } else if (element === "from") {
+          filters.startDate = e.target.value;
+        } else if (element === "to") {
+          filters.endDate = e.target.value;
+        }
+        const result = await fetchFilterRecords(
+          filters.q,
+          filters.wallet,
+          filters.type,
+          filters.category,
+          filters.startDate,
+          filters.endDate,
+        );
+
+        if (result && currentFilterId === latestFilterId) {
+          renderTransactions(host, result);
+        }
+      },
+      element === "q" ? 1000 : 0,
+    );
+  };
 }
 
-renderTransactionsTable($("#home-records"));
+function sortTransactions(data, key, direction) {
+  data.sort((a, b) => {
+    let result = 0;
+
+    if (key === "date") {
+      result = new Date(a.date) - new Date(b.date);
+    } else if (key === "amount") {
+      result = a.amount - b.amount;
+    }
+
+    if (direction === "desc") {
+      result = -result;
+    }
+
+    return result;
+  });
+  return data;
+}
 
 function renderTransactions(host, tx) {
   host.innerHTML = "";
-  for (const t of tx) {
+  const data = tx.transactions;
+  let count = data.length;
+
+  for (const t of data) {
     const r = tpl("t-row");
     const inc = t.category === "Income";
     const transfer =
@@ -356,57 +696,21 @@ function renderTransactions(host, tx) {
       ty.classList.add("e");
       icon(ty, "down");
     }
+
     host.appendChild(r);
   }
+
+  // Update the record count
+  let shownText = "";
+  if (data.length > 0) {
+    shownText = "Showing " + count + " of " + tx.total;
+  }
+
+  bind($("#home-records"), {
+    count: count + " records",
+    shown: shownText,
+  });
 }
-
-const CAT = {
-  Income: "#2ECC71",
-  Essential: "#F39C12",
-  Food: "#E67E22",
-  Transport: "#3498DB",
-  Shopping: "#9B59B6",
-  Entertainment: "#E74C3C",
-  Bills: "#34495E",
-  "Transfer In": "#1ABC9C",
-  "Transfer Out": "#F1C40F",
-};
-const transactionData = [
-  {
-    id: "uuid-001",
-    wallet_name: "Maybank",
-    category: "Income",
-    amount: 4500.0,
-    date: "2026-12-01",
-    tags: "Monthly salary",
-  },
-  {
-    id: "uuid-002",
-    wallet_name: "Wise",
-    category: "Essential",
-    amount: 85.5,
-    date: "2026-12-03",
-    tags: "Groceries",
-  },
-  {
-    id: "uuid-003",
-    wallet_name: "Maybank",
-    category: "Food",
-    amount: 25.0,
-    date: "2026-12-05",
-    tags: "Lunch",
-  },
-  {
-    id: "uuid-004",
-    wallet_name: "TNG",
-    category: "Transfer Out",
-    amount: 200.0,
-    date: "2026-12-06",
-    tags: "Transfer to Wise",
-  },
-];
-
-renderTransactions($("tbody"), transactionData);
 
 function renderDonut(host, donutData) {
   host.innerHTML = "";
@@ -525,30 +829,35 @@ function renderDonut(host, donutData) {
     const b = e.target.closest(".seg button");
     if (b) {
       P = Number(b.dataset.d);
-      if (host === $("#wallet-donut")) {
-        document.getElementById("income-title").textContent =
-          "Income, " + LBL[P];
-        document.getElementById("expenses-title").textContent =
-          "Expenses, " + LBL[P];
-      }
       renderDonut(host, donutData);
     }
   };
 }
 
-const donutData = {
-  categories: [
-    ["Food", 450.0],
-    ["Transport", 120.0],
-    ["Shopping", 300.0],
-    ["Entertainment", 80.0],
-    ["Bills", 250.0],
-  ],
-  total: 1200.0,
-};
-renderDonut($("#home-donut"), donutData);
-
 /* ---- Functions ---- */
+
+// Open a small menu next to a button, with a list of items. Each item is [label, function].
+function openMenu(btn, items) {
+  menu.innerHTML = "";
+  for (const item of items) {
+    const label = item[0];
+    const fn = item[1];
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = fn;
+    menu.appendChild(b);
+  }
+
+  const r = btn.getBoundingClientRect();
+  menu.style.top = r.bottom + 4 + "px";
+  menu.style.left = Math.min(r.right - 160, innerWidth - 176) + "px";
+  menu.hidden = false;
+}
+
+function closeMenu() {
+  menu.hidden = true;
+}
+
 // Format a number as money, e.g. fmt(5, "MYR") -> "RM 5.00"
 function fmt(n, c) {
   if (c === undefined) {
@@ -579,6 +888,6 @@ document.addEventListener("click", function (e) {
     a = actElement.dataset.act;
   }
   if (a === "new") {
-    editW();
+    createW();
   }
 });

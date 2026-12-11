@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Ledgerly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/uploads/site_icon.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/uploads/site_icon.png"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap"
+    />
+    <script type="module" src="walletScript.js"></script>
+    <script
+      defer
+      src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"
+    ></script>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- ============ SIDEBAR (bottom tab bar on mobile) ============ -->
+      <aside>
+        <div class="logo">
+          <img class="lgo" src="\uploads\ledgerly_icon.png" alt="Ledgerly" />
+          <span>Ledgerly</span>
+        </div>
+        <a class="nav" href="index.html#home" data-n="home"
+          ><span class="ic"><i class="fa-solid fa-house"></i></span
+          ><span>Home</span></a
+        >
+        <a class="nav" href="index.html#wallets" data-n="wallets"
+          ><span class="ic"><i class="fa-solid fa-wallet"></i></span
+          ><span>Wallets</span></a
+        >
+        <a class="nav" href="index.html#settings" data-n="settings"
+          ><span class="ic"><i class="fa-solid fa-gear"></i></span
+          ><span>Settings</span></a
+        >
+        <div class="sp"></div>
+
+        <div class="prof">
+          <span class="av" id="profile-avatar">AT</span>
+          <div>
+            <div id="profile-name">Alex Tan</div>
+            <small class="mu" id="profile-wallets">x wallets</small>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN: one <section class="view"> is visible at a time.
+       While data loads, <main> has .loading and every [data-bind] shows as a skeleton block. ============ -->
+      <main id="main" class="fit">
+        <!-- ---------- SINGLE WALLET ---------- -->
+        <section class="view" id="v-wallet">
+          <a class="crumb" href="index.html#home" id="back"
+            ><span class="ic"><i class="fa-solid fa-arrow-left"></i></span
+            >Wallets</a
+          >
+          <header class="top">
+            <div class="hd">
+              <span class="wi"
+                ><span class="ic"><i class="fa-solid fa-wallet"></i></span
+              ></span>
+              <div>
+                <h1 data-bind="wname" id="edit-wallet" style="cursor: pointer">
+                  Wallet name
+                </h1>
+                <span class="mu" data-bind="wmeta">Account type · MYR</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span>Add
+                Income
+              </button>
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span> Create
+                Transaction
+              </button>
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span>Transfer
+                Money
+              </button>
+              <button class="btn">
+                <span class="ic"><i class="fa-solid fa-plus"></i></span>Manage
+                Automations
+              </button>
+            </div>
+          </header>
+          <div class="wg">
+            <div class="card stats">
+              <div>
+                <span class="mu">Balance</span
+                ><b><span data-bind="wbal">RM 0,000.00</span></b>
+              </div>
+              <div>
+                <span class="mu" id="income-title">Income, last 30 days</span
+                ><b class="g" data-bind="winc">+RM 0.00</b>
+              </div>
+              <div>
+                <span class="mu" id="expenses-title"
+                  >Expenses, last 30 days</span
+                ><b class="r" data-bind="wexp">−RM 0.00</b>
+              </div>
+            </div>
+            <div class="card hr" id="wallet-donut"></div>
+            <div class="card tbc" id="wallet-records"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ============ OVERLAYS ============ -->
+    <!-- Create Wallet -->
+    <dialog id="dlg">
+      <form method="dialog" class="fm" id="wf">
+        <h2 id="dt">Create wallet</h2>
+        <label
+          >Wallet name<input
+            name="name"
+            required
+            maxlength="28"
+            placeholder="e.g. Savings"
+        /></label>
+        <label
+          >Type<select name="type">
+            <option>Current account</option>
+            <option>Savings</option>
+            <option>E-wallet</option>
+            <option>Multi-currency</option>
+            <option>Cash</option>
+          </select></label
+        >
+        <label
+          >Currency<select name="cur">
+            <option>MYR</option>
+            <option>USD</option>
+            <option>SGD</option>
+          </select></label
+        >
+        <label id="ob"
+          >Opening balance<input name="bal" type="number" placeholder="0.00"
+        /></label>
+        <div class="ac">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          ><button class="btn pri" value="ok">Save wallet</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="menu" id="menu" hidden></div>
+    <div class="tip" id="tip" hidden>
+      <b id="tn"></b><br /><span id="tv"></span>
+    </div>
+
+    <!-- Edit Wallet -->
+
+    <!-- Delete Wallet -->
+
+    <!-- ============ TEMPLATES (cloned by JS and filled with data) ============ -->
+    <!-- spending donut card -->
+    <template id="t-donut">
+      <div class="sh">
+        <div>
+          <h2>Spending</h2>
+          <span class="mu" data-bind="period">Last 30 days</span>
+        </div>
+        <div class="seg">
+          <button data-d="1">Daily</button><button data-d="7">Weekly</button
+          ><button data-d="30">Monthly</button
+          ><button data-d="365">Yearly</button>
+        </div>
+      </div>
+      <div class="dn">
+        <div class="dnw">
+          <svg viewBox="0 0 240 240"></svg>
+          <div class="ctr">
+            <span class="mu">Total spent</span><b data-bind="spent">RM 0.00</b>
+          </div>
+        </div>
+        <div class="lgw">
+          <div class="lg"></div>
+          <span class="mu" data-nodata hidden>No spending in this period.</span>
+        </div>
+      </div>
+    </template>
+
+    <!-- donut legend row -->
+    <template id="t-leg">
+      <div>
+        <i></i><span data-bind="name">Category</span
+        ><span data-bind="amt">RM 0.00</span
+        ><span class="p" data-bind="pct">0.0%</span>
+      </div>
+    </template>
+
+    <!-- records card: filters + scrollable table -->
+    <template id="t-records">
+      <div class="sh">
+        <h2>Financial records</h2>
+        <span class="mu" data-bind="count">0 records</span>
+      </div>
+      <div class="fl">
+        <div class="sr">
+          <span class="ic"><i class="fa-solid fa-magnifying-glass"></i></span
+          ><input
+            data-f="q"
+            placeholder="Search description"
+            aria-label="Search description"
+          />
+        </div>
+        <select data-f="w" aria-label="Wallet">
+          <option value="">All wallets</option>
+        </select>
+        <select data-f="t" aria-label="Type">
+          <option value="">All types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <select data-f="c" aria-label="Category">
+          <option value="">All categories</option>
+        </select>
+        <input type="date" data-f="from" aria-label="From date" />
+        <input type="date" data-f="to" aria-label="To date" />
+      </div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th><button data-k="date">Date</button></th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Wallet</th>
+              <th>Type</th>
+              <th class="n"><button data-k="amount">Amount</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="ft">
+        <span data-bind="shown">0 of 0</span
+        ><button class="btn" data-act="more">Show more</button>
+      </div>
+    </template>
+
+    <!-- table row -->
+    <template id="t-row">
+      <tr style="cursor: pointer">
+        <td><span data-bind="date">1 Jan 2026</span></td>
+        <td>
+          <span data-bind="desc">Description placeholder</span
+          ><small class="mw mu" data-bind="wallet">Wallet</small>
+        </td>
+        <td><span class="dot"></span><span data-bind="cat">Category</span></td>
+        <td class="mu"><span data-bind="wallet">Wallet name</span></td>
+        <td>
+          <span class="ty"
+            ><span class="ic"></span><span data-bind="type">Expense</span></span
+          >
+        </td>
+        <td class="n"><span data-bind="amt">RM 0.00</span></td>
+      </tr>
+    </template>
+
+    <!-- empty state row -->
+    <template id="t-empty">
+      <tr>
+        <td colspan="6" class="emp">
+          <b>No records match these filters</b>Try a different search or
+          <button class="g" data-act="clear">clear all filters</button>.
+        </td>
+      </tr>
+    </template>
+  </body>
+</html>

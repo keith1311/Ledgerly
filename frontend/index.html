@@ -24,7 +24,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap"
     />
-    <script type="module" src="script.js"></script>
+    <script type="module" src="indexScript.js"></script>
     <script
       defer
       src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"
@@ -109,70 +109,12 @@
           </div>
         </section>
 
-        <!-- ---------- SINGLE WALLET ---------- -->
-        <section class="view" id="v-wallet" hidden>
-          <a class="crumb" href="#wallets"
-            ><span class="ic"><i class="fa-solid fa-arrow-left"></i></span
-            >Wallets</a
-          >
-          <header class="top">
-            <div class="hd">
-              <span class="wi"
-                ><span class="ic"><i class="fa-solid fa-wallet"></i></span
-              ></span>
-              <div>
-                <h1 data-bind="wname" id="edit-wallet" style="cursor: pointer">
-                  Wallet name
-                </h1>
-                <span class="mu" data-bind="wmeta">Account type · MYR</span>
-              </div>
-            </div>
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap">
-              <button class="btn">
-                <span class="ic"><i class="fa-solid fa-plus"></i></span>Add
-                Income
-              </button>
-              <button class="btn">
-                <span class="ic"><i class="fa-solid fa-plus"></i></span> Create
-                Transaction
-              </button>
-              <button class="btn">
-                <span class="ic"><i class="fa-solid fa-plus"></i></span>Transfer
-                Money
-              </button>
-              <button class="btn">
-                <span class="ic"><i class="fa-solid fa-plus"></i></span>Manage
-                Automations
-              </button>
-            </div>
-          </header>
-          <div class="wg">
-            <div class="card stats">
-              <div>
-                <span class="mu">Balance</span
-                ><b><span data-bind="wbal">RM 0,000.00</span></b>
-              </div>
-              <div>
-                <span class="mu" id="income-title">Income, last 30 days</span
-                ><b class="g" data-bind="winc">+RM 0.00</b>
-              </div>
-              <div>
-                <span class="mu" id="expenses-title"
-                  >Expenses, last 30 days</span
-                ><b class="r" data-bind="wexp">−RM 0.00</b>
-              </div>
-            </div>
-            <div class="card hr" id="wallet-donut"></div>
-            <div class="card tbc" id="wallet-records"></div>
-          </div>
-        </section>
-
         <!-- ---------- ALL WALLETS ---------- -->
         <section class="view" id="v-wallets" hidden>
           <header class="top">
             <div>
               <h1>Wallets</h1>
-              <span class="mu" data-bind="wcount">4 active</span>
+              <span class="mu" data-bind="wcount">4 wallets</span>
             </div>
             <button class="btn pri" data-act="new">
               <span class="ic"><i class="fa-solid fa-plus"></i></span>Create
@@ -181,26 +123,27 @@
           </header>
           <div class="grid" id="all-wallets"></div>
         </section>
-
         <!-- ---------- SETTINGS ---------- -->
         <section class="view" id="v-settings" hidden>
           <header class="top"><h1>Settings</h1></header>
           <div class="card" id="settings-card">
             <div class="tg">
               <div>
-                Hide balances
-                <div class="mu">Mask amounts across every screen.</div>
+                Manage categories
+                <div class="mu">
+                  Create, edit, and delete expense categories.
+                </div>
               </div>
-              <button class="btn" id="hb">Hide</button>
+              <button class="btn" id="mcat">Manage</button>
             </div>
             <div class="tg">
               <div>
-                Display currency
+                Change display currency
                 <div class="mu">Totals are converted to Malaysian ringgit.</div>
               </div>
               <span class="chip">MYR</span>
             </div>
-            <div class="tg" style="border: 0">
+            <div class="tg">
               <div>
                 Change display theme
                 <div class="mu">
@@ -212,13 +155,51 @@
                 ><span>Light mode</span>
               </button>
             </div>
+            <div class="tg">
+              <div>
+                Adjust Sorted Data
+                <div class="mu">
+                  Choose how your records are sorted in the table view.
+                </div>
+              </div>
+              <button class="btn" id="tableData">Date</button>
+            </div>
+            <div class="tg">
+              <div>
+                Adjust Sorting Preferences
+                <div class="mu">
+                  Toggle between sorting data in ascending or descending order
+                  for your records.
+                </div>
+              </div>
+              <button class="btn" id="tableOrder">Descending</button>
+            </div>
+            <div class="tg">
+              <div>
+                Limit Records Displayed
+                <div class="mu">
+                  Set a maximum number of records to display at once.
+                </div>
+              </div>
+              <span class="chip">100</span>
+            </div>
+            <div class="tg" style="border: none">
+              <div>
+                Change Spending Donut Period
+                <div class="mu">
+                  Choose the time period for which the spending donut chart
+                  displays data.
+                </div>
+              </div>
+              <span class="chip">Monthly</span>
+            </div>
           </div>
         </section>
       </main>
     </div>
 
     <!-- ============ OVERLAYS ============ -->
-     <!-- Create Wallet -->
+    <!-- Create Wallet -->
     <dialog id="dlg">
       <form method="dialog" class="fm" id="wf">
         <h2 id="dt">Create wallet</h2>
@@ -250,7 +231,7 @@
         /></label>
         <div class="ac">
           <button class="btn" value="cancel" formnovalidate>Cancel</button
-          ><button class="btn pri" value="ok">Save wallet</button>
+          ><button class="btn pri" value="ok">Create wallet</button>
         </div>
       </form>
     </dialog>
@@ -260,8 +241,48 @@
     </div>
 
     <!-- Edit Wallet -->
+    <dialog id="dlg">
+      <form method="dialog" class="fm" id="wf">
+        <h2 id="dt">Edit wallet</h2>
+        <label
+          >Wallet name<input
+            name="name"
+            required
+            maxlength="28"
+            placeholder="e.g. Savings"
+        /></label>
+        <label
+          >Type<select name="type">
+            <option>Current account</option>
+            <option>Savings</option>
+            <option>E-wallet</option>
+            <option>Multi-currency</option>
+            <option>Cash</option>
+          </select></label
+        >
+        <label
+          >Currency<select name="cur">
+            <option>MYR</option>
+            <option>USD</option>
+            <option>SGD</option>
+          </select></label
+        >
+        <div class="ac">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          ><button class="btn pri" value="ok">Save wallet</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="menu" id="menu" hidden></div>
+    <div class="tip" id="tip" hidden>
+      <b id="tn"></b><br /><span id="tv"></span>
+    </div>
 
     <!-- Delete Wallet -->
+
+    <!-- Edit Record -->
+
+    <!-- Delete Record -->
 
     <!-- ============ TEMPLATES (cloned by JS and filled with data) ============ -->
 
@@ -280,7 +301,7 @@
           </button>
         </div>
         <div class="wn" data-bind="name">Wallet name</div>
-        <div class="mu" data-bind="type">Account type</div>
+        <div class="mu" data-bind="purpose">Wallet Purpose</div>
         <div class="amt">
           <span data-bind="bal">RM 0,000.00</span>
           <span class="chip" data-bind="cur">MYR</span>
@@ -346,6 +367,7 @@
           <option value="">All types</option>
           <option value="income">Income</option>
           <option value="expense">Expense</option>
+          <option value="transfer">Transfer</option>
         </select>
         <select data-f="c" aria-label="Category">
           <option value="">All categories</option>
@@ -357,7 +379,9 @@
         <table>
           <thead>
             <tr>
-              <th><button data-k="date">Date</button></th>
+              <th>
+                <button class="on" data-k="date">Date</button>
+              </th>
               <th>Description</th>
               <th>Category</th>
               <th>Wallet</th>
@@ -369,7 +393,7 @@
         </table>
       </div>
       <div class="ft">
-        <span data-bind="shown"></span
+        <span data-bind="shown">0 of 0</span
         ><button class="btn" data-act="more">Show more</button>
       </div>
     </template>

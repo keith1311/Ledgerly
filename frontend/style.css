@@ -484,6 +484,18 @@ h2 {
   min-width: 0;
   width: 100%;
 }
+.fl select {
+  appearance: none;
+  padding-right: 2em;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mu) 50%),
+    linear-gradient(135deg, var(--mu) 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) 50%,
+    calc(100% - 8px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+}
 .sr {
   position: relative;
 }
@@ -553,6 +565,7 @@ h2 {
   overflow-x: auto;
   padding-bottom: 4px;
 }
+
 .wg {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
@@ -874,15 +887,31 @@ dialog::backdrop {
    are clamp()-based on viewport height/width, so cards and text shrink on laptops and grow on big monitors with no gaps.
    The records card takes all remaining height and its table scrolls inside it. */
   :root {
-    --fs: clamp(12.6px, min(1.68vh, 1.08vw), 16.8px);
-    --pad: clamp(9.6px, 1.8vh, 19.2px);
-    --gap: clamp(9.6px, 1.68vh, 16.8px);
-    --dn: clamp(132px, min(32.4vh, 22.8vw), 336px);
-    --tmin: clamp(216px, 36vh, 336px);
+    --fs: clamp(11.34px, min(1.51vh, 0.97vw), 15.12px);
+    --pad: clamp(8.64px, 1.62vh, 17.28px);
+    --gap: clamp(8.64px, 1.51vh, 15.12px);
+    --dn: clamp(137.21px, min(33.68vh, 33.68vw), 349.27px);
+    --tmin: clamp(194.4px, 32.4vh, 302.4px);
     --sw: clamp(170px, 13vw, 200px);
   }
   * {
     overflow: hidden;
+  }
+  aside {
+    padding: 16.2px 10.8px;
+    gap: 5.4px;
+  }
+  .logo {
+    gap: 9px;
+    padding: 3.6px 7.2px 16.2px;
+  }
+  .nav {
+    gap: 10.8px;
+  }
+  .prof {
+    gap: 9px;
+    padding: 9px 7.2px;
+    margin-top: 7.2px;
   }
   body {
     font-size: var(--fs);
@@ -919,72 +948,88 @@ dialog::backdrop {
     min-height: 0;
   }
   .top {
-    gap: 14.4px;
+    gap: 12.96px;
     margin-bottom: var(--gap);
   }
   .sh {
-    gap: 12px;
+    gap: 10.8px;
     margin-bottom: calc(var(--gap) * 0.7);
   }
   .card {
     padding: var(--pad);
-    border-radius: 16.8px;
+    border-radius: 15.12px;
   }
   .sec {
-    margin-top: 28.8px;
+    margin-top: 25.92px;
   }
   .tot {
-    gap: 19.2px;
+    gap: 17.28px;
   }
   .big {
-    gap: 9.6px;
+    gap: 8.64px;
   }
   .chg {
-    gap: 7.2px;
-    margin-top: 7.2px;
+    gap: 6.48px;
+    margin-top: 6.48px;
   }
   .w .amt {
-    font-size: 26.4px;
-    margin-top: 21.6px;
+    font-size: 23.76px;
+    margin-top: 19.44px;
   }
   #all-wallets {
-    grid-template-columns: repeat(auto-fill, clamp(210px, 18vw, 270px));
+    grid-template-columns: repeat(auto-fill, clamp(189px, 17.1vw, 270px));
+  }
+  #all-wallets .w {
+    padding-block: calc(var(--pad) * 0.8);
+    line-height: 1.2;
+    padding-bottom: 1em;
+  }
+  #all-wallets .w .row .wi {
+    width: 2em;
+    height: 2em;
+  }
+  #all-wallets .w .kb {
+    width: 1.76em;
+    height: 1.76em;
+  }
+  #all-wallets .w .amt {
+    margin-top: 15.55px;
   }
   #home-wallets {
-    grid-auto-columns: clamp(210px, 18vw, 270px);
+    grid-auto-columns: clamp(210px, 19vw, 300px);
   }
   .chip,
   .ty {
-    font-size: 14.4px;
+    font-size: 12.96px;
   }
   .chip {
-    padding: 1.2px 9.6px;
+    padding: 1.08px 8.64px;
   }
   .ty {
-    gap: 4.8px;
-    padding: 2.4px 10.8px 2.4px 7.2px;
+    gap: 4.32px;
+    padding: 2.16px 9.72px 2.16px 6.48px;
   }
   .ty .ic {
-    width: 14.4px;
-    height: 14.4px;
-    font-size: 12px;
+    width: 12.96px;
+    height: 12.96px;
+    font-size: 10.8px;
   }
   .menu {
-    min-width: 192px;
-    padding: 6px;
-    border-radius: 12px;
+    min-width: 172.8px;
+    padding: 5.4px;
+    border-radius: 10.8px;
   }
   .menu button {
-    padding: 9.6px 12px;
-    border-radius: 8.4px;
+    padding: 8.64px 10.8px;
+    border-radius: 7.56px;
   }
   .seg {
-    border-radius: 12px;
-    padding: 3.6px;
+    border-radius: 10.8px;
+    padding: 3.24px;
   }
   .seg button {
-    padding: 6px 14.4px;
-    border-radius: 8.4px;
+    padding: 5.4px 12.96px;
+    border-radius: 7.56px;
   }
   .dn {
     grid-template-columns: minmax(0, 1fr);
@@ -992,61 +1037,61 @@ dialog::backdrop {
     justify-items: center;
   }
   .lg {
-    gap: 2.4px;
+    gap: 2.16px;
   }
   .lg div {
-    grid-template-columns: 14.4px minmax(0, 1fr) auto 57.6px;
-    gap: 12px;
-    padding: 8.4px 9.6px;
-    border-radius: 9.6px;
+    grid-template-columns: 12.96px minmax(0, 1fr) auto 51.84px;
+    gap: 10.8px;
+    padding: 7.56px 8.64px;
+    border-radius: 8.64px;
   }
   .lg i {
-    width: 12px;
-    height: 12px;
+    width: 10.8px;
+    height: 10.8px;
   }
   .dot {
-    width: 9.6px;
-    height: 9.6px;
-    margin-right: 9.6px;
+    width: 8.64px;
+    height: 8.64px;
+    margin-right: 8.64px;
   }
   .stats > div {
-    padding-inline: 24px;
+    padding-inline: 21.6px;
   }
   .logo .lgo {
-    width: 33.6px;
-    height: 33.6px;
-    border-radius: 9.6px;
+    width: 30.24px;
+    height: 30.24px;
+    border-radius: 8.64px;
   }
   .av {
-    width: 38.4px;
-    height: 38.4px;
-    font-size: 14.4px;
+    width: 34.56px;
+    height: 34.56px;
+    font-size: 12.96px;
   }
   dialog {
-    width: min(504px, 92vw);
-    padding: 28.8px;
-    border-radius: 19.2px;
+    width: min(453.6px, 82.8vw);
+    padding: 25.92px;
+    border-radius: 17.28px;
   }
   .fm {
-    gap: 16.8px;
+    gap: 15.12px;
   }
   .fm label {
-    gap: 7.2px;
+    gap: 6.48px;
   }
   .fm .ac {
-    gap: 9.6px;
-    margin-top: 7.2px;
+    gap: 8.64px;
+    margin-top: 6.48px;
   }
   .crumb {
-    gap: 4.8px;
-    margin-bottom: 12px;
+    gap: 4.32px;
+    margin-bottom: 10.8px;
   }
   .tg {
-    padding: 16.8px 0;
+    padding: 15.12px 0;
   }
   /* home */
   .hg {
-    grid-template-columns: minmax(0, 1fr) clamp(270px, 22vw, 350px);
+    grid-template-columns: minmax(0, 1fr) clamp(280.67px, 22.87vw, 363.83px);
     grid-template-rows: auto minmax(var(--tmin), 1fr);
     gap: var(--gap);
     align-items: stretch;
@@ -1064,7 +1109,7 @@ dialog::backdrop {
   }
   /* wallet page: donut left (full height), stats + table right */
   .wg {
-    grid-template-columns: clamp(270px, 22vw, 350px) minmax(0, 1fr);
+    grid-template-columns: clamp(243px, 19.8vw, 315px) minmax(0, 1fr);
     grid-template-rows: auto minmax(var(--tmin), 1fr);
     gap: var(--gap);
     margin-top: 0;
@@ -1081,6 +1126,14 @@ dialog::backdrop {
   }
   .tbc {
     overflow: hidden;
+  }
+  .tw,
+  .strip {
+    scrollbar-width: none;
+  }
+  .tw::-webkit-scrollbar,
+  .strip::-webkit-scrollbar {
+    display: none;
   }
 
   /* controls sized in em so they follow the scaled font */
@@ -1115,6 +1168,9 @@ dialog::backdrop {
   .fl input,
   .fl select {
     padding: 0.5em 0.7em;
+  }
+  .fl select {
+    padding-right: 2em;
   }
   .fl .sr input {
     padding-left: 2.3em;
@@ -1197,11 +1253,11 @@ dialog::backdrop {
     font-size: calc(var(--fs) * 1.35);
   }
   .hr .lg div {
-    padding: clamp(3.6px, 0.84vh, 9.6px) 0.6em;
+    padding: clamp(3.24px, 0.76vh, 8.64px) 0.6em;
   }
 
   #settings-card {
-    max-width: 60%;
+    max-width: 54%;
   }
 }
 @media (max-width: 380px) {
