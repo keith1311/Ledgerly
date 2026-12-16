@@ -4,6 +4,97 @@ let P = 30;
 let sortKey = "date";
 let sortDirection = "desc";
 
+// Temp Data
+const allWallets = [
+  "Wallet 1",
+  "Wallet 2",
+  "Wallet 3",
+  "Wallet 4",
+  "Wallet 5",
+  "Wallet 6",
+];
+
+const walletData = {
+  id: "uuid-001",
+  wname: "Maybank",
+  purpose: "Savings",
+  balance: 5000.0,
+  currency: "MYR",
+  color: "#1E90FF",
+};
+
+const userData = {
+  name: "John Doe",
+  wallet: "3 wallets",
+};
+
+const CAT = {
+  Income: "#2ECC71",
+  Essential: "#F39C12",
+  Food: "#E67E22",
+  Transport: "#3498DB",
+  Shopping: "#9B59B6",
+  Entertainment: "#E74C3C",
+  Bills: "#34495E",
+  "Transfer In": "#1ABC9C",
+  "Transfer Out": "#F1C40F",
+};
+
+const donutData = {
+  categories: [
+    ["Food", 450.0],
+    ["Transport", 120.0],
+    ["Shopping", 300.0],
+    ["Entertainment", 80.0],
+    ["Bills", 250.0],
+  ],
+  total: 1200.0,
+  income: 2000.0,
+  expenses: 1200.0,
+};
+
+const transactionData = {
+  transactions: [
+    {
+      id: "uuid-001",
+      wallet_name: "Maybank",
+      category: "Income",
+      amount: 4500.0,
+      date: "2026-12-01",
+      description: "Monthly salary",
+      alternate_wallet: "",
+    },
+    {
+      id: "uuid-002",
+      wallet_name: "Wise",
+      category: "Essential",
+      amount: 85.5,
+      date: "2026-12-03",
+      description: "Groceries",
+      alternate_wallet: "",
+    },
+    {
+      id: "uuid-003",
+      wallet_name: "Maybank",
+      category: "Food",
+      amount: 25.0,
+      date: "2026-12-05",
+      description: "Lunch",
+      alternate_wallet: "",
+    },
+    {
+      id: "uuid-004",
+      wallet_name: "TNG",
+      category: "Transfer Out",
+      amount: 200.0,
+      date: "2026-12-06",
+      description: "Transfer to Wise",
+      alternate_wallet: "Wise",
+    },
+  ],
+  total: 1200,
+};
+
 // Set the return URL for the "Back" button on the wallet page
 function setBackButtonUrl() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -11,8 +102,10 @@ function setBackButtonUrl() {
   let value;
   if (fromPage === "home") {
     value = "Home";
+    $('[data-n="home"]').classList.add("on");
   } else if (fromPage === "wallets") {
     value = "Wallets";
+    $('[data-n="wallets"]').classList.add("on");
   }
 
   $("#back").href = "index.html#" + fromPage;
@@ -43,6 +136,11 @@ function $$(s, r) {
 function tpl(id) {
   const template = $("#" + id);
   return template.content.cloneNode(true);
+}
+
+function tplf(id) {
+  const template = $("#" + id);
+  return template.content.firstElementChild.cloneNode(true);
 }
 
 // Fill text into every element that has data-bind="key".
@@ -76,33 +174,28 @@ const menu = $("#menu");
 const tip = $("#tip");
 
 /* ---- Render data ---- */
-function renderHeader(host, data) {
+function renderHeader(host, walletData) {
   bind(host, {
-    wname: data.wname,
-    wbal: fmt(data.balance, data.currency),
-    wmeta: data.purpose + " · " + data.currency,
+    wname: walletData.wname,
+    wbal: fmt(walletData.balance, walletData.currency),
+    wmeta: walletData.purpose + " · " + walletData.currency,
   });
 
   $("#v-wallet .wi").style.cssText =
-    "background:" + data.color + "22;color:" + data.color;
+    "background:" + walletData.color + "22;color:" + walletData.color;
+}
 
+renderHeader($("#v-wallet"), walletData);
+
+function renderuserProfile(data) {
   $("#profile-avatar").textContent =
     data.name.charAt(0) + data.name.split(" ")[1].charAt(0);
   $("#profile-name").textContent = data.name;
   $("#profile-wallets").textContent = data.wallet;
 }
 
-const data = {
-  wname: "Maybank",
-  purpose: "Savings",
-  balance: 5000.0,
-  currency: "MYR",
-  color: "#1E90FF",
-  name: "Keith Low",
-  wallet: "4 wallets",
-};
+renderuserProfile(userData);
 
-renderHeader($("#v-wallet"), data);
 function renderDonut(host, donutData) {
   host.innerHTML = "";
 
@@ -237,31 +330,6 @@ function renderDonut(host, donutData) {
   };
 }
 
-const CAT = {
-  Income: "#2ECC71",
-  Essential: "#F39C12",
-  Food: "#E67E22",
-  Transport: "#3498DB",
-  Shopping: "#9B59B6",
-  Entertainment: "#E74C3C",
-  Bills: "#34495E",
-  "Transfer In": "#1ABC9C",
-  "Transfer Out": "#F1C40F",
-};
-
-const donutData = {
-  categories: [
-    ["Food", 450.0],
-    ["Transport", 120.0],
-    ["Shopping", 300.0],
-    ["Entertainment", 80.0],
-    ["Bills", 250.0],
-  ],
-  total: 1200.0,
-  income: 2000.0,
-  expenses: 1200.0,
-};
-
 renderDonut($("#wallet-donut"), donutData);
 
 function renderTransactionsTable(host, cat) {
@@ -395,44 +463,6 @@ function renderTransactionsTable(host, cat) {
   };
 }
 
-const transactionData = {
-  transactions: [
-    {
-      id: "uuid-001",
-      wallet_name: "Maybank",
-      category: "Income",
-      amount: 4500.0,
-      date: "2026-12-01",
-      tags: "Monthly salary",
-    },
-    {
-      id: "uuid-002",
-      wallet_name: "Wise",
-      category: "Essential",
-      amount: 85.5,
-      date: "2026-12-03",
-      tags: "Groceries",
-    },
-    {
-      id: "uuid-003",
-      wallet_name: "Maybank",
-      category: "Food",
-      amount: 25.0,
-      date: "2026-12-05",
-      tags: "Lunch",
-    },
-    {
-      id: "uuid-004",
-      wallet_name: "TNG",
-      category: "Transfer Out",
-      amount: 200.0,
-      date: "2026-12-06",
-      tags: "Transfer to Wise",
-    },
-  ],
-  total: 1200,
-};
-
 renderTransactionsTable($("#wallet-records"), CAT);
 
 function sortTransactions(data, key, direction) {
@@ -460,7 +490,7 @@ function renderTransactions(host, tx) {
   let count = data.length;
 
   for (const t of data) {
-    const r = tpl("t-row");
+    const r = tplf("t-row");
     const inc = t.category === "Income";
     const transfer =
       t.category === "Transfer In" || t.category === "Transfer Out";
@@ -481,10 +511,21 @@ function renderTransactions(host, tx) {
       typeText = "Transfer";
     }
 
+    let alternateWallet;
+    if (t.alternate_wallet === "" || t.alternate_wallet === null) {
+      alternateWallet = "";
+    } else if (t.category === "Transfer Out") {
+      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${t.alternate_wallet}`;
+    } else if (t.category === "Transfer In") {
+      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-left"></i> ${t.alternate_wallet}`;
+    }
+
+    $("#wallet2", r).innerHTML = alternateWallet;
+
     bind(r, {
       id: t.id,
       date: fd(t.date),
-      desc: t.tags,
+      desc: t.description,
       cat: t.category,
       wallet: t.wallet_name,
       type: typeText,
@@ -507,6 +548,10 @@ function renderTransactions(host, tx) {
       ty.classList.add("e");
       icon(ty, "down");
     }
+
+    r.addEventListener("click", () => {
+      editTransaction(t.id);
+    });
 
     host.appendChild(r);
   }
@@ -546,4 +591,169 @@ function fd(s) {
     month: "short",
     year: "numeric",
   });
+}
+
+// Show a toast message for a few seconds
+let toastTimeout;
+
+function showToast(message, type = "error") {
+  const toast = $("#toast");
+
+  clearTimeout(toastTimeout);
+
+  $("#toast-message").textContent = message;
+
+  toast.className = `toast ${type}`;
+
+  // Trigger animation
+  requestAnimationFrame(() => {
+    toast.classList.add("show");
+  });
+
+  // Hide after 3 seconds
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+// Edit Wallet Dialog
+function editW() {
+  const dlg = $("#edlg");
+  $("#ewf input[name='name']").value = walletData.wname;
+  $("#ewf input[name='purpose']").value = walletData.purpose;
+  $("#ewf input[name='colorHex']").value = walletData.color;
+  $("#ewf input[name='colorPicker']").value = walletData.color;
+  $("#ewf select[name='cur']").value = "MYR";
+
+  dlg.showModal();
+
+  // Color Picker Synchronization
+  const hexInput = $("#ecolorHex");
+  const colorInput = $("#ecolorPicker");
+
+  colorInput.addEventListener("input", function () {
+    hexInput.value = colorInput.value;
+  });
+
+  hexInput.addEventListener("input", function () {
+    if (!hexInput.value.startsWith("#")) {
+      colorInput.value = "#" + hexInput.value;
+    } else {
+      colorInput.value = hexInput.value;
+    }
+  });
+}
+
+$("#wallet-icon").addEventListener("click", editW);
+$("#wallet-name").addEventListener("click", editW);
+
+// Create Income Dialog
+function createIncome() {
+  const today = new Date().toISOString().split("T")[0];
+  const dlg = $("#cidlg");
+  $("#cif input[name='date']").value = today;
+
+  dlg.showModal();
+}
+
+$("#add-income-btn").addEventListener("click", createIncome);
+
+// Create Trannsaction Dialog
+function createTransaction() {
+  const today = new Date().toISOString().split("T")[0];
+  const dlg = $("#ctdlg");
+  $("#ctf input[name='date']").value = today;
+  const select = $("#ctf select[name='cat']");
+
+  select.innerHTML = "";
+
+  for (const category of Object.keys(CAT)) {
+    if (
+      category !== "Income" &&
+      category !== "Transfer In" &&
+      category !== "Transfer Out"
+    ) {
+      $("#ctf select[name='cat']").add(new Option(category, category));
+    }
+  }
+  dlg.showModal();
+}
+
+$("#create-transaction-btn").addEventListener("click", createTransaction);
+
+// Transfer Money Dialog
+function transferMoney() {
+  const dlg = $("#tdlg");
+  const select = $("#ttf select[name='wallet']");
+  select.innerHTML = "";
+
+  for (const wallet of allWallets) {
+    $("#ttf select[name='wallet']").add(new Option(wallet, wallet));
+  }
+  dlg.showModal();
+}
+
+$("#transfer-money-btn").addEventListener("click", transferMoney);
+
+// Edit Transaction Dialog
+function editTransaction(transactionId) {
+  const transaction = transactionData.transactions.find(
+    (t) => t.id === transactionId,
+  );
+  if (!transaction) {
+    console.error("Transaction not found");
+    return;
+  }
+
+  const dlg = $("#etdlg");
+  $("#etf select[name='cat']").innerHTML = "";
+  if (transaction.category === "Income") {
+    $("#etf select[name='cat']").add(new Option("Income", "Income"));
+  } else if (
+    transaction.category === "Transfer In" ||
+    transaction.category === "Transfer Out"
+  ) {
+    deleteTransaction(transactionId, "Transfer");
+    return;
+  } else {
+    for (const category of Object.keys(CAT)) {
+      if (
+        category !== "Income" &&
+        category !== "Transfer In" &&
+        category !== "Transfer Out"
+      ) {
+        $("#etf select[name='cat']").add(new Option(category, category));
+      }
+    }
+  }
+
+  $("#etf input[name='date']").value = transaction.date;
+  $("#etf input[name='des']").value = transaction.description;
+  $("#etf select[name='cat']").value = transaction.category;
+  $("#etf input[name='amount']").value = transaction.amount;
+
+  $("#delete-transaction-btn").onclick = function () {
+    $("#etf").reset();
+    dlg.close();
+    deleteTransaction(transactionId);
+  };
+
+  dlg.showModal();
+}
+
+// Delete Transaction Dialog
+function deleteTransaction(transactionId, type = "Transaction") {
+  const dlg = type === "Transfer" ? $("#dtdlg") : $("#drdlg");
+  const warning = $(".warning", dlg);
+  const tData = transactionData.transactions.find(
+    (t) => t.id === transactionId,
+  );
+
+  if (type === "Transfer") {
+    warning.textContent = `Delete this ${fmt(tData.amount)} transfer to ${tData.recipient_wallet}?`;
+  } else {
+    warning.textContent = `Delete "${tData.description}" (${tData.category}) transaction of ${fmt(tData.amount)}?`;
+  }
+
+  dlg.showModal();
 }

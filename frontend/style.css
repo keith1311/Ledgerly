@@ -233,6 +233,10 @@ h2 {
   background: var(--s2);
   border-color: var(--hb);
 }
+
+.btn:focus-visible {
+  outline: none;
+}
 .btn.pri {
   background: var(--g);
   border-color: var(--g);
@@ -483,18 +487,32 @@ h2 {
   padding: 8px 10px;
   min-width: 0;
   width: 100%;
+  color: var(--tx);
 }
-.fl select {
+.fl select,
+.fm select {
   appearance: none;
   padding-right: 2em;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--mu) 50%),
-    linear-gradient(135deg, var(--mu) 50%, transparent 50%);
+    linear-gradient(
+      45deg,
+      transparent 40%,
+      var(--mu) 40%,
+      var(--mu) 60%,
+      transparent 60%
+    ),
+    linear-gradient(
+      135deg,
+      transparent 40%,
+      var(--mu) 40%,
+      var(--mu) 60%,
+      transparent 60%
+    );
   background-position:
-    calc(100% - 13px) 50%,
-    calc(100% - 8px) 50%;
+    calc(100% - 11px) 50%,
+    calc(100% - 6px) 50%;
   background-repeat: no-repeat;
-  background-size: 5px 5px;
+  background-size: 6px 6px;
 }
 .sr {
   position: relative;
@@ -652,7 +670,7 @@ th.n {
   gap: 4px;
   padding: 2px 9px 2px 6px;
   border-radius: 99px;
-  font-size: 12px;
+  font-size: inherit;
 }
 .ty .ic {
   width: 12px;
@@ -727,9 +745,41 @@ dialog {
   border-radius: 16px;
   padding: 24px;
   width: min(420px, 92vw);
+  opacity: 0;
+  transform: scale(0.95) translateY(-20px);
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease,
+    overlay 400ms allow-discrete,
+    display 400ms allow-discrete;
+}
+dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: scale(0.95) translateY(-20px);
+  }
 }
 dialog::backdrop {
+  background: rgba(0, 0, 0, 0);
+  transition:
+    background 400ms ease,
+    display 400ms allow-discrete,
+    overlay 400ms allow-discrete;
+}
+
+dialog[open]::backdrop {
   background: rgba(0, 0, 0, 0.6);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background: rgba(0, 0, 0, 0);
+  }
 }
 .fm {
   display: grid;
@@ -752,6 +802,48 @@ dialog::backdrop {
   align-items: center;
   padding: 14px 0;
   border-bottom: 1px solid var(--bd);
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 14px 18px;
+  border-radius: 10px;
+
+  background: var(--s1);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast.error i,
+.toast.error svg {
+  color: #ef4444;
+}
+
+.toast.success i,
+.toast.success svg {
+  color: #22c55e;
 }
 
 @media (max-width: 1099px) {
@@ -854,21 +946,22 @@ dialog::backdrop {
     min-width: 0;
   }
   th:nth-child(1) {
-    width: 20%;
+    width: 15%;
   }
   th:nth-child(2) {
-    width: 31%;
+    width: 28%;
   }
   th:nth-child(3) {
-    width: 19%;
+    width: 18%;
+  }
+  th:nth-child(5) {
+    width: 22%;
   }
   th:nth-child(6) {
-    width: 30%;
+    width: 17%;
   }
   th:nth-child(4),
-  td:nth-child(4),
-  th:nth-child(5),
-  td:nth-child(5) {
+  td:nth-child(4) {
     display: none;
   }
   td {
@@ -998,8 +1091,7 @@ dialog::backdrop {
   #home-wallets {
     grid-auto-columns: clamp(210px, 19vw, 300px);
   }
-  .chip,
-  .ty {
+  .chip {
     font-size: 12.96px;
   }
   .chip {
@@ -1122,6 +1214,10 @@ dialog::backdrop {
   }
   .wg > .tbc {
     grid-area: 2/2;
+    min-height: var(--tmin);
+  }
+  main.fit > .view#v-automations > .tbc {
+    flex: 1 1 0;
     min-height: var(--tmin);
   }
   .tbc {
@@ -1372,4 +1468,99 @@ input[type="number"] {
 
 [hidden] {
   display: none !important;
+}
+
+.color-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-field input[type="text"] {
+  flex: 1;
+}
+
+.color-field input[type="color"] {
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+#all-automations table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+#all-automations th {
+  padding: 6px 4px;
+  font-size: 0.8em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#all-automations th:nth-child(1) {
+  width: 14%;
+}
+#all-automations th:nth-child(2) {
+  width: 18%;
+}
+#all-automations th:nth-child(3) {
+  width: 13%;
+}
+#all-automations th:nth-child(4) {
+  width: 13%;
+}
+#all-automations th:nth-child(5) {
+  width: 10%;
+}
+#all-automations th:nth-child(6) {
+  width: 12%;
+}
+#all-automations th:nth-child(7) {
+  width: 12%;
+}
+#all-automations th:nth-child(8) {
+  width: 8%;
+  text-align: center;
+}
+
+.input-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+}
+
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+@media (max-width: 1099px) {
+  #all-automations th:nth-child(1) {
+    width: 15%;
+  }
+  #all-automations th:nth-child(2) {
+    width: 22%;
+  }
+  #all-automations th:nth-child(3) {
+    width: 16%;
+  }
+  #all-automations th:nth-child(5) {
+    width: 12%;
+  }
+  #all-automations th:nth-child(6) {
+    width: 14%;
+  }
+  #all-automations th:nth-child(7) {
+    width: 12%;
+  }
+  #all-automations th:nth-child(8) {
+    width: 9%;
+  }
 }

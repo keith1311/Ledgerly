@@ -3,6 +3,8 @@ let records = 100;
 let P = 30;
 let sortKey = "date";
 let sortDirection = "desc";
+let sortAutomationKey = "date";
+let sortAutomationDirection = "asc";
 const TODAY = new Date();
 
 // our icon names -> Font Awesome names
@@ -26,6 +28,7 @@ const walletData = [
   {
     id: "uuid-001",
     name: "Maybank",
+    purpose: "Savings",
     balance: 5000.0,
     color: "#1E90FF",
     pin: true,
@@ -34,6 +37,7 @@ const walletData = [
     id: "uuid-002",
     name: "Wise",
     balance: 1200.0,
+    purpose: "Savings",
     color: "#9B59B6",
     pin: false,
   },
@@ -41,6 +45,7 @@ const walletData = [
     id: "uuid-003",
     name: "Cash",
     balance: 250.0,
+    purpose: "Cash",
     color: "#2ECC71",
     pin: false,
   },
@@ -48,6 +53,7 @@ const walletData = [
     id: "uuid-004",
     name: "Touch 'n Go",
     balance: 850.0,
+    purpose: "E-wallet",
     color: "#F39C12",
     pin: true,
   },
@@ -55,6 +61,7 @@ const walletData = [
     id: "uuid-005",
     name: "ETF",
     balance: 5000.0,
+    purpose: "Investment",
     color: "#46f312",
     pin: false,
   },
@@ -79,7 +86,8 @@ const transactionData = {
       category: "Income",
       amount: 4500.0,
       date: "2026-12-01",
-      tags: "Monthly salary",
+      description: "Monthly salary",
+      alternate_wallet: "",
     },
     {
       id: "uuid-002",
@@ -87,15 +95,17 @@ const transactionData = {
       category: "Essential",
       amount: 85.5,
       date: "2026-12-03",
-      tags: "Groceries",
+      description: "Groceries",
+      alternate_wallet: "",
     },
     {
       id: "uuid-003",
       wallet_name: "Maybank",
-      category: "Food",
+      category: "Transfer In",
       amount: 25.0,
       date: "2026-12-05",
-      tags: "Lunch",
+      description: "Lunch",
+      alternate_wallet: "TNG",
     },
     {
       id: "uuid-004",
@@ -103,7 +113,8 @@ const transactionData = {
       category: "Transfer Out",
       amount: 200.0,
       date: "2026-12-06",
-      tags: "Transfer to Wise",
+      description: "Transfer to Wise",
+      alternate_wallet: "Wise",
     },
   ],
   total: 1200,
@@ -120,6 +131,72 @@ const donutData = {
   total: 1200.0,
 };
 
+const automationData = {
+  automations: [
+    {
+      id: "uuid-001",
+      wallet_name: "Maybank",
+      category: "Income",
+      amount: 4500.0,
+      date: "2026-12-15",
+      description: "Monthly salary",
+      recipient_wallet: "",
+      interval: "Monthly",
+      value: 6,
+      status: "Active",
+    },
+    {
+      id: "uuid-002",
+      wallet_name: "Maybank",
+      category: "Bills",
+      amount: 150.0,
+      date: "2026-12-16",
+      description: "Internet subscription",
+      recipient_wallet: "",
+      interval: "Monthly",
+      value: 3,
+      status: "Active",
+    },
+    {
+      id: "uuid-003",
+      wallet_name: "Maybank",
+      category: "Transfer Out",
+      amount: 300.0,
+      date: "2026-12-30",
+      description: "Yearly Car Savings",
+      recipient_wallet: "Car Savings",
+      interval: "Yearly",
+      value: 1,
+      status: "Active",
+    },
+    {
+      id: "uuid-004",
+      wallet_name: "Maybank",
+      category: "Transfer Out",
+      amount: 500.0,
+      date: "2027-02-15",
+      description: "Monthly savings",
+      recipient_wallet: "GXBank",
+      interval: "Monthly",
+      value: 1,
+      status: "Paused",
+    },
+    {
+      id: "uuid-005",
+      wallet_name: "GXBank",
+      category: "Shopping",
+      amount: 89.9,
+      date: "2026-12-20",
+      description: "Monthly subscription",
+      recipient_wallet: "",
+      interval: "Monthly",
+      value: 1,
+      status: "Paused",
+    },
+  ],
+  total: 5.0,
+};
+
 /* ---- Page Process ---- */
 if (!location.hash) {
   location.hash = "home";
@@ -130,20 +207,51 @@ function navigate() {
   $("#v-home").hidden = page !== "home";
   $("#v-wallets").hidden = page !== "wallets";
   $("#v-settings").hidden = page !== "settings";
+  $("#v-automations").hidden = page !== "automations";
+
+  for (const a of $$(".nav[data-n]")) {
+    a.classList.toggle("on", a.dataset.n === page);
+  }
 
   if (page === "home") {
+    renderProfile(headerData.userdata);
     renderHeader(headerData.userdata, headerData.pastTotal);
     renderWallets($("#home-wallets"), walletData);
     renderDonut($("#home-donut"), donutData);
     renderTransactionsTable($("#home-records"), walletData, CAT);
     renderTransactions($("tbody"), transactionData);
   } else if (page === "wallets") {
+    renderProfile(headerData.userdata);
     renderWallets($("#all-wallets"), walletData);
+  } else if (page === "settings") {
+    renderProfile(headerData.userdata);
+  } else if (page === "automations") {
+    renderProfile(headerData.userdata);
+    renderAutomationTable();
+    renderAutomations($("#all-automations tbody"), automationData);
   }
 }
 
 navigate();
 window.addEventListener("hashchange", navigate);
+
+reload();
+
+// Windows reload
+function reload() {
+  $("#logo").onclick = function () {
+    location.reload();
+  };
+
+  document.querySelectorAll(".nav").forEach((nav) => {
+    nav.addEventListener("click", function (e) {
+      if (this.classList.contains("on")) {
+        e.preventDefault();
+        location.reload();
+      }
+    });
+  });
+}
 
 /* ---- Helpers ---- */
 
@@ -167,6 +275,11 @@ function $$(s, r) {
 function tpl(id) {
   const template = $("#" + id);
   return template.content.cloneNode(true);
+}
+
+function tplf(id) {
+  const template = $("#" + id);
+  return template.content.firstElementChild.cloneNode(true);
 }
 
 // Fill text into every element that has data-bind="key".
@@ -407,11 +520,6 @@ function renderHeader(userdata, pastTotal) {
     icon(c, "down");
   }
 
-  $("#profile-avatar").textContent =
-    userdata.name.charAt(0) + userdata.name.split(" ")[1].charAt(0);
-  $("#profile-name").textContent = userdata.name;
-  $("#profile-wallets").textContent = userdata.wallet;
-
   bind($("#v-home"), {
     today: TODAY.toLocaleDateString("en-MY", {
       weekday: "long",
@@ -421,6 +529,13 @@ function renderHeader(userdata, pastTotal) {
     balance: fmt(userdata.balance, "MYR"),
     chg: changeText,
   });
+}
+
+function renderProfile(userdata) {
+  $("#profile-avatar").textContent =
+    userdata.name.charAt(0) + userdata.name.split(" ")[1].charAt(0);
+  $("#profile-name").textContent = userdata.name;
+  $("#profile-wallets").textContent = userdata.wallet;
 }
 
 function renderWallets(host, wallets) {
@@ -560,7 +675,7 @@ function renderTransactionsTable(host, w, cat) {
       });
     };
   }
-  // Show mroe records
+  // Show more records
   host.onclick = function (e) {
     const more = e.target.closest("[data-act='more']");
     if (more) {
@@ -646,10 +761,10 @@ function sortTransactions(data, key, direction) {
 function renderTransactions(host, tx) {
   host.innerHTML = "";
   const data = tx.transactions;
-  let count = data.length;
+  const count = data.length;
 
   for (const t of data) {
-    const r = tpl("t-row");
+    const r = tplf("t-row");
     const inc = t.category === "Income";
     const transfer =
       t.category === "Transfer In" || t.category === "Transfer Out";
@@ -670,10 +785,21 @@ function renderTransactions(host, tx) {
       typeText = "Transfer";
     }
 
+    let alternateWallet;
+    if (t.alternate_wallet === "" || t.alternate_wallet === null) {
+      alternateWallet = "";
+    } else if (t.category === "Transfer Out") {
+      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${t.alternate_wallet}`;
+    } else if (t.category === "Transfer In") {
+      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-left"></i> ${t.alternate_wallet}`;
+    }
+
+    $("#wallet2", r).innerHTML = alternateWallet;
+
     bind(r, {
       id: t.id,
       date: fd(t.date),
-      desc: t.tags,
+      desc: t.description,
       cat: t.category,
       wallet: t.wallet_name,
       type: typeText,
@@ -697,6 +823,10 @@ function renderTransactions(host, tx) {
       icon(ty, "down");
     }
 
+    r.onclick = function () {
+      editTransaction(t.id);
+    };
+
     host.appendChild(r);
   }
 
@@ -710,6 +840,204 @@ function renderTransactions(host, tx) {
     count: count + " records",
     shown: shownText,
   });
+}
+
+function renderAutomationTable() {
+  if (sortAutomationKey === "date" && sortAutomationDirection === "desc") {
+    $("th button[data-k='date']", $("#all-automations")).innerHTML =
+      'Scheduled Date <i class="fa-solid fa-arrow-down"></i>';
+  } else if (
+    sortAutomationKey === "date" &&
+    sortAutomationDirection === "asc"
+  ) {
+    $("th button[data-k='date']", $("#all-automations")).innerHTML =
+      'Scheduled Date <i class="fa-solid fa-arrow-up"></i>';
+  }
+
+  // Listen to the sort button
+  for (const button of $$("th button", $("#all-automations"))) {
+    button.onclick = function () {
+      const key = button.dataset.k;
+
+      // Determine sorting direction
+      if (sortAutomationKey === key) {
+        sortAutomationDirection =
+          sortAutomationDirection === "asc" ? "desc" : "asc";
+      } else {
+        sortAutomationKey = key;
+        sortAutomationDirection = "asc";
+      }
+
+      // Update button appearance
+      for (const b of $$("th button", $("#all-automations"))) {
+        b.classList.remove("on");
+
+        const label = b.dataset.k === "date" ? "Scheduled Date" : "Amount";
+        b.textContent = label;
+      }
+
+      button.classList.add("on");
+
+      const arrow = sortAutomationDirection === "asc" ? "up" : "down";
+      const label = key === "date" ? "Scheduled Date" : "Amount";
+
+      button.innerHTML = `${label} <i class="fa-solid fa-arrow-${arrow}"></i>`;
+
+      // Sort and render
+      const sortedData = sortTransactions(
+        automationData.automations,
+        sortAutomationKey,
+        sortAutomationDirection,
+      );
+
+      renderAutomations($("#all-automations tbody"), {
+        automations: sortedData,
+        total: automationData.total,
+      });
+    };
+  }
+}
+
+function renderAutomations(host, automationData) {
+  host.innerHTML = "";
+  const data = automationData.automations;
+  const count = data.length;
+  let active = 0;
+
+  for (const t of data) {
+    const r = tplf("t-row-automation");
+    const inc = t.category === "Income";
+    const transfer =
+      t.category === "Transfer In" || t.category === "Transfer Out";
+    const exp =
+      t.category !== "Income" &&
+      t.category !== "Transfer In" &&
+      t.category !== "Transfer Out";
+
+    const ty = $(".ty", r);
+
+    let sign = "−";
+    let typeText = "Expense";
+    if (inc) {
+      sign = "+";
+      typeText = "Income";
+    } else if (transfer) {
+      sign = "~";
+      typeText = "Transfer";
+    }
+
+    let interval;
+    if (t.interval === "Daily") {
+      if (t.value > 1) {
+        interval = "Every " + t.value + " Days";
+      } else {
+        interval = "Daily";
+      }
+    } else if (t.interval === "Weekly") {
+      if (t.value > 1) {
+        interval = "Every " + t.value + " Weeks";
+      } else {
+        interval = "Weekly";
+      }
+    } else if (t.interval === "Monthly") {
+      if (t.value > 1) {
+        interval = "Every " + t.value + " Months";
+      } else {
+        interval = "Monthly";
+      }
+    } else if (t.interval === "Yearly") {
+      if (t.value > 1) {
+        interval = "Every " + t.value + " Years";
+      } else {
+        interval = "Yearly";
+      }
+    }
+
+    let recipientWallet;
+    if (t.recipient_wallet === "" || t.recipient_wallet === null) {
+      recipientWallet = "";
+    } else {
+      recipientWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${t.recipient_wallet}`;
+    }
+    $("#wallet2", r).innerHTML = recipientWallet;
+
+    let statusIcon = "";
+    if (t.status === "Paused") {
+      statusIcon = `<i class="fa-solid fa-circle-play"></i>`;
+    } else if (t.status === "Active") {
+      statusIcon = `<i class="fa-solid fa-circle-pause"></i>`;
+    }
+
+    $("[data-bind='status']", r).innerHTML = statusIcon;
+
+    bind(r, {
+      id: t.id,
+      date: fd(t.date),
+      desc: t.description,
+      cat: t.category,
+      wallet: t.wallet_name,
+      type: typeText,
+      amt: sign + " " + fmt(t.amount, "MYR"),
+      interval: interval,
+    });
+
+    $("td.n", r).classList.toggle("g", inc);
+    $("td.n", r).classList.toggle("r", exp);
+    $("td.n", r).classList.toggle("y", transfer);
+
+    $(".dot", r).style.background = CAT[t.category];
+
+    if (inc) {
+      ty.classList.add("i");
+      icon(ty, "up");
+    } else if (transfer) {
+      ty.classList.add("t");
+      icon(ty, "arrow-right-arrow-left");
+    } else {
+      ty.classList.add("e");
+      icon(ty, "down");
+    }
+
+    r.onclick = function () {
+      editAutomation(t.id);
+    };
+
+    // Add click event for status toggle
+    $("[data-bind='status']", r).onclick = function (e) {
+      e.stopPropagation();
+      let newStatus;
+      for (const automation of automationData.automations) {
+        if (automation.id === t.id) {
+          newStatus = automation.status === "Active" ? "Paused" : "Active";
+          automation.status = newStatus;
+          showToast(
+            `"${automation.description}" automation ${newStatus === "Active" ? "resumed" : "paused"}.`,
+            "success",
+          );
+          break;
+        }
+      }
+      renderAutomations($("#all-automations tbody"), automationData);
+    };
+
+    if (t.status === "Active") {
+      active += 1;
+    }
+    host.appendChild(r);
+  }
+
+  // Update the record count
+  let shownText = "";
+  if (data.length > 0) {
+    shownText = "Showing " + count + " of " + automationData.total;
+  }
+
+  bind($("#all-automations"), {
+    count: count + " records",
+    shown: shownText,
+  });
+
+  $("[data-bind='active']").textContent = active + " active automations";
 }
 
 function renderDonut(host, donutData) {
@@ -880,6 +1208,37 @@ function fd(s) {
   });
 }
 
+let toastTimeout;
+let toastReplaceTimeout;
+
+function showToast(message, type = "error") {
+  const toast = $("#toast");
+
+  clearTimeout(toastTimeout);
+  clearTimeout(toastReplaceTimeout);
+
+  function display() {
+    $("#toast-message").textContent = message;
+    toast.className = `toast ${type}`;
+
+    requestAnimationFrame(() => {
+      toast.classList.add("show");
+    });
+
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
+
+  if (toast.classList.contains("show")) {
+    toast.classList.remove("show");
+
+    toastReplaceTimeout = setTimeout(display, 250);
+  } else {
+    display();
+  }
+}
+
 // Global Action
 document.addEventListener("click", function (e) {
   const actElement = e.target.closest("[data-act]");
@@ -890,4 +1249,315 @@ document.addEventListener("click", function (e) {
   if (a === "new") {
     createW();
   }
+  if (a === "newa") {
+    createAutomation();
+  }
 });
+
+// Create Wallet Dialog
+function createW() {
+  const dlg = $("#cdlg");
+  dlg.showModal();
+
+  // Color Picker Synchronization
+  const hexInput = $("#ccolorHex");
+  const colorInput = $("#ccolorPicker");
+
+  console.log(hexInput, colorInput);
+
+  colorInput.addEventListener("input", function () {
+    hexInput.value = colorInput.value;
+  });
+
+  hexInput.addEventListener("input", function () {
+    if (!hexInput.value.startsWith("#")) {
+      colorInput.value = "#" + hexInput.value;
+    } else {
+      colorInput.value = hexInput.value;
+    }
+  });
+}
+
+// Edit Wallet Dialog
+function editW(walletId) {
+  const dlg = $("#edlg");
+  for (const w of walletData) {
+    if (w.id === walletId) {
+      $("#ewf input[name='name']").value = w.name;
+      $("#ewf input[name='purpose']").value = w.purpose;
+      $("#ewf input[name='colorHex']").value = w.color;
+      $("#ewf input[name='colorPicker']").value = w.color;
+      $("#ewf select[name='cur']").value = "MYR";
+      break;
+    }
+  }
+  dlg.showModal();
+
+  // Color Picker Synchronization
+  const hexInput = $("#ecolorHex");
+  const colorInput = $("#ecolorPicker");
+
+  colorInput.addEventListener("input", function () {
+    hexInput.value = colorInput.value;
+  });
+
+  hexInput.addEventListener("input", function () {
+    if (!hexInput.value.startsWith("#")) {
+      colorInput.value = "#" + hexInput.value;
+    } else {
+      colorInput.value = hexInput.value;
+    }
+  });
+}
+
+// Delete Wallet Dialog
+function deleteW(walletId) {
+  const dlg = $("#dldlg");
+  for (const w of walletData) {
+    if (w.id === walletId) {
+      $("#dlt").textContent = `Delete "${w.name}" wallet?`;
+      $("#dd").textContent =
+        "This " +
+        w.purpose +
+        " wallet has a balance of " +
+        fmt(w.balance) +
+        ".";
+      break;
+    }
+  }
+  dlg.showModal();
+}
+
+// Edit Transaction Dialog
+function editTransaction(transactionId) {
+  const transaction = transactionData.transactions.find(
+    (t) => t.id === transactionId,
+  );
+  if (!transaction) {
+    console.error("Transaction not found");
+    return;
+  }
+
+  const dlg = $("#etdlg");
+  $("#etf select[name='cat']").innerHTML = "";
+  if (transaction.category === "Income") {
+    $("#etf select[name='cat']").add(new Option("Income", "Income"));
+  } else if (
+    transaction.category === "Transfer In" ||
+    transaction.category === "Transfer Out"
+  ) {
+    deleteTransaction(transactionId, "Transfer");
+    return;
+  } else {
+    for (const category of Object.keys(CAT)) {
+      if (
+        category !== "Income" &&
+        category !== "Transfer In" &&
+        category !== "Transfer Out"
+      ) {
+        $("#etf select[name='cat']").add(new Option(category, category));
+      }
+    }
+  }
+
+  $("#etf input[name='date']").value = transaction.date;
+  $("#etf input[name='des']").value = transaction.description;
+  $("#etf select[name='cat']").value = transaction.category;
+  $("#etf input[name='amount']").value = transaction.amount;
+
+  $("#delete-transaction-btn").onclick = function () {
+    $("#etf").reset();
+    dlg.close();
+    deleteTransaction(transactionId);
+  };
+
+  dlg.showModal();
+}
+
+// Delete Transaction Dialog
+function deleteTransaction(transactionId, type = "Transaction") {
+  const dlg = type === "Transfer" ? $("#dtdlg") : $("#drdlg");
+  const warning = $(".warning", dlg);
+  const tData = transactionData.transactions.find(
+    (t) => t.id === transactionId,
+  );
+
+  if (type === "Transfer") {
+    warning.textContent = `Delete this ${fmt(tData.amount)} transfer to ${tData.alternate_wallet}?`;
+  } else {
+    warning.textContent = `Delete "${tData.description}" (${tData.category}) transaction of ${fmt(tData.amount)}?`;
+  }
+
+  dlg.showModal();
+}
+
+// Create Automation Dialog
+function createAutomation() {
+  const today = new Date().toISOString().split("T")[0];
+  const dlg = $("#cadlg");
+  $("#cf input[name='date']").value = today;
+
+  const select = $("#cf select[name='cat']");
+
+  select.innerHTML = "";
+
+  for (const category of Object.keys(CAT)) {
+    if (category !== "Transfer In" && category !== "Transfer Out") {
+      $("#cf select[name='cat']").add(new Option(category, category));
+    }
+  }
+
+  $("#cf select[name='cat']").add(new Option("Transfer", "Transfer"));
+
+  $("#ef select[name='wallet']").innerHTML = "";
+  $("#ef select[name='recipient']").innerHTML = "";
+
+  for (const w of walletData) {
+    $("#cf select[name='wallet']").add(new Option(w.name, w.name));
+    $("#cf select[name='recipient']").add(new Option(w.name, w.name));
+  }
+
+  $("#cf select[name='recipient']").hidden = true;
+
+  select.addEventListener("change", function () {
+    const recipient = $('[name="recipient"]', $("#cf"));
+
+    if (select.value === "Transfer") {
+      recipient.hidden = false;
+    } else {
+      recipient.hidden = true;
+    }
+  });
+
+  dlg.showModal();
+}
+
+// Edit Automation Dialog
+function editAutomation(automationId) {
+  const automation = automationData.automations.find(
+    (a) => a.id === automationId,
+  );
+
+  if (!automation) {
+    console.error("Automation not found");
+    return;
+  }
+
+  const dlg = $("#eadlg");
+
+  const select = $("#ef select[name='cat']");
+
+  select.innerHTML = "";
+
+  for (const category of Object.keys(CAT)) {
+    if (category !== "Transfer In" && category !== "Transfer Out") {
+      $("#ef select[name='cat']").add(new Option(category, category));
+    }
+  }
+
+  $("#ef select[name='cat']").add(new Option("Transfer", "Transfer"));
+
+  $("#ef select[name='wallet']").innerHTML = "";
+  $("#ef select[name='recipient']").innerHTML = "";
+
+  for (const w of walletData) {
+    $("#ef select[name='wallet']").add(new Option(w.name, w.name));
+    $("#ef select[name='recipient']").add(new Option(w.name, w.name));
+  }
+
+  if (automation.category === "Transfer Out") {
+    $("#ef select[name='recipient']").hidden = false;
+  } else {
+    $("#ef select[name='recipient']").hidden = true;
+  }
+
+  select.addEventListener("change", function () {
+    const recipient = $('[name="recipient"]', $("#ef"));
+
+    if (select.value === "Transfer") {
+      recipient.hidden = false;
+    } else {
+      recipient.hidden = true;
+    }
+  });
+
+  let intervalValue;
+  if (automation.interval === "Daily") {
+    intervalValue = "day";
+  } else if (automation.interval === "Weekly") {
+    intervalValue = "week";
+  } else if (automation.interval === "Monthly") {
+    intervalValue = "month";
+  } else if (automation.interval === "Yearly") {
+    intervalValue = "year";
+  }
+
+  let categoryValue;
+  if (automation.category === "Transfer Out") {
+    categoryValue = "Transfer";
+  } else {
+    categoryValue = automation.category;
+  }
+
+  $("#ef input[name='date']").value = automation.date;
+  $("#ef input[name='des']").value = automation.description;
+  $("#ef select[name='cat']").value = categoryValue;
+  $("#ef select[name='wallet']").value = automation.wallet_name;
+  $("#ef select[name='interval-unit']").value = intervalValue;
+  $("#ef input[name='interval-value']").value = automation.value;
+  $("#ef input[name='amount']").value = automation.amount;
+
+  if (automation.recipient_wallet) {
+    $("#ef select[name='recipient']").value = automation.recipient_wallet;
+  }
+
+  $("#delete-automation-btn").onclick = function () {
+    $("#ef").reset();
+    dlg.close();
+    deleteAutomation(automationId);
+  };
+
+  dlg.showModal();
+}
+
+// Delete Automation Dialog
+function deleteAutomation(automationId) {
+  const dlg = $("#dadlg");
+  const warning = $("#daw");
+  const a = automationData.automations.find((a) => a.id === automationId);
+
+  if (!a) {
+    console.error("Automation not found");
+    return;
+  }
+
+  let interval;
+  if (a.interval === "Daily") {
+    if (a.value > 1) {
+      interval = "every " + a.value + " days";
+    } else {
+      interval = "everyday";
+    }
+  } else if (a.interval === "Weekly") {
+    if (a.value > 1) {
+      interval = "every " + a.value + " weeks";
+    } else {
+      interval = "every week";
+    }
+  } else if (a.interval === "Monthly") {
+    if (a.value > 1) {
+      interval = "every " + a.value + " months";
+    } else {
+      interval = "every month";
+    }
+  } else if (a.interval === "Yearly") {
+    if (a.value > 1) {
+      interval = "every " + a.value + " years";
+    } else {
+      interval = "every year";
+    }
+  }
+  warning.textContent = `Delete "${a.description}" automation scheduled for ${interval}?`;
+
+  dlg.showModal();
+}

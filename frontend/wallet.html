@@ -50,6 +50,10 @@
           ><span class="ic"><i class="fa-solid fa-gear"></i></span
           ><span>Settings</span></a
         >
+        <a class="nav" href="index.html#automations" data-n="automations"
+          ><span class="ic"><i class="fa-solid fa-robot"></i></span
+          ><span>Automations</span></a
+        >
         <div class="sp"></div>
 
         <div class="prof">
@@ -73,31 +77,28 @@
           <header class="top">
             <div class="hd">
               <span class="wi"
-                ><span class="ic"><i class="fa-solid fa-wallet"></i></span
+                ><span class="ic" style="cursor: pointer" id="wallet-icon"
+                  ><i class="fa-solid fa-wallet"></i></span
               ></span>
               <div>
-                <h1 data-bind="wname" id="edit-wallet" style="cursor: pointer">
+                <h1 data-bind="wname" id="wallet-name" style="cursor: pointer">
                   Wallet name
                 </h1>
                 <span class="mu" data-bind="wmeta">Account type · MYR</span>
               </div>
             </div>
             <div style="display: flex; gap: 1rem; flex-wrap: wrap">
-              <button class="btn">
+              <button class="btn" id="add-income-btn">
                 <span class="ic"><i class="fa-solid fa-plus"></i></span>Add
                 Income
               </button>
-              <button class="btn">
+              <button class="btn" id="create-transaction-btn">
                 <span class="ic"><i class="fa-solid fa-plus"></i></span> Create
                 Transaction
               </button>
-              <button class="btn">
+              <button class="btn" id="transfer-money-btn">
                 <span class="ic"><i class="fa-solid fa-plus"></i></span>Transfer
                 Money
-              </button>
-              <button class="btn">
-                <span class="ic"><i class="fa-solid fa-plus"></i></span>Manage
-                Automations
               </button>
             </div>
           </header>
@@ -125,26 +126,18 @@
     </div>
 
     <!-- ============ OVERLAYS ============ -->
-    <!-- Create Wallet -->
-    <dialog id="dlg">
-      <form method="dialog" class="fm" id="wf">
-        <h2 id="dt">Create wallet</h2>
+    <!-- Edit Wallet -->
+    <dialog id="edlg">
+      <form method="dialog" class="fm" id="ewf">
+        <h2 id="dt">Edit wallet</h2>
+        <label>Wallet name<input name="name" required maxlength="28" /></label>
+        <label>Purpose<input name="purpose" required maxlength="28" /></label>
         <label
-          >Wallet name<input
-            name="name"
-            required
-            maxlength="28"
-            placeholder="e.g. Savings"
-        /></label>
-        <label
-          >Type<select name="type">
-            <option>Current account</option>
-            <option>Savings</option>
-            <option>E-wallet</option>
-            <option>Multi-currency</option>
-            <option>Cash</option>
-          </select></label
-        >
+          >Colour
+          <div class="color-field">
+            <input name="colorHex" type="text" id="ecolorHex" />
+            <input name="colorPicker" type="color" id="ecolorPicker" /></div
+        ></label>
         <label
           >Currency<select name="cur">
             <option>MYR</option>
@@ -152,23 +145,188 @@
             <option>SGD</option>
           </select></label
         >
-        <label id="ob"
-          >Opening balance<input name="bal" type="number" placeholder="0.00"
-        /></label>
         <div class="ac">
-          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          <button
+            class="btn"
+            value="cancel"
+            formnovalidate
+            onclick="document.getElementById('ewf').reset()"
+          >
+            Cancel</button
           ><button class="btn pri" value="ok">Save wallet</button>
         </div>
       </form>
     </dialog>
-    <div class="menu" id="menu" hidden></div>
-    <div class="tip" id="tip" hidden>
-      <b id="tn"></b><br /><span id="tv"></span>
+
+    <!-- Create Income -->
+    <dialog id="cidlg">
+      <form method="dialog" class="fm" id="cif">
+        <h2 id="dt">Add income</h2>
+        <label>Date<input name="date" type="date" required /></label>
+        <label
+          >Description<input
+            name="des"
+            required
+            autofocus
+            placeholder="e.g. Toll"
+        /></label>
+        <label
+          >Amount<input name="amount" type="number" required placeholder="0.00"
+        /></label>
+        <div class="ac">
+          <button
+            class="btn"
+            value="cancel"
+            formnovalidate
+            onclick="document.getElementById('cif').reset()"
+          >
+            Cancel</button
+          ><button class="btn pri" value="ok">Add Income</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Create Transaction -->
+    <dialog id="ctdlg">
+      <form method="dialog" class="fm" id="ctf">
+        <h2 id="dt">Create Transaction</h2>
+        <label>Date<input name="date" type="date" required /></label>
+        <label
+          >Description<input
+            name="des"
+            required
+            autofocus
+            placeholder="e.g. Groceries"
+        /></label>
+        <label
+          >Category
+          <select name="cat" required></select
+        ></label>
+        <label
+          >Amount<input name="amount" type="number" required placeholder="0.00"
+        /></label>
+        <div class="ac">
+          <button
+            class="btn"
+            value="cancel"
+            formnovalidate
+            onclick="document.getElementById('ctf').reset()"
+          >
+            Cancel</button
+          ><button class="btn pri" value="ok">Create Transaction</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Transfer Money -->
+    <dialog id="tdlg">
+      <form method="dialog" class="fm" id="ttf">
+        <h2 id="dt">Transfer Money</h2>
+        <label>Recipient Wallet<select name="wallet" required></select></label>
+        <label
+          >Amount<input
+            name="amount"
+            type="number"
+            required
+            autofocus
+            placeholder="0.00"
+        /></label>
+        <div class="ac">
+          <button
+            class="btn"
+            value="cancel"
+            formnovalidate
+            onclick="document.getElementById('ttf').reset()"
+          >
+            Cancel</button
+          ><button class="btn pri" value="ok">Transfer Money</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Edit Records -->
+    <dialog id="etdlg">
+      <form method="dialog" class="fm" id="etf">
+        <h2 id="dt">Edit Transaction</h2>
+        <label>Date<input name="date" type="date" required /></label>
+        <label>Description<input name="des" required autofocus /></label>
+        <label
+          >Category
+          <select name="cat" required>
+            <option value="">Select category</option>
+          </select></label
+        >
+        <label>Amount<input name="amount" type="number" required /></label>
+        <div class="ac">
+          <button
+            class="btn pri"
+            type="button"
+            style="background-color: #d0463e; border: none; margin-right: auto"
+            id="delete-transaction-btn"
+          >
+            Delete
+          </button>
+          <button
+            class="btn"
+            value="cancel"
+            formnovalidate
+            onclick="document.getElementById('etf').reset()"
+          >
+            Cancel</button
+          ><button class="btn pri" value="ok">Save Transaction</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Delete Records -->
+    <dialog id="drdlg">
+      <form method="dialog" class="fm" id="drf">
+        <h2 id="trdlt">Delete Transaction</h2>
+        <p class="warning"></p>
+        <p class="mu">
+          This action cannot be undone. All records associated with this wallet
+          will also be deleted.
+        </p>
+        <div class="ac">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          ><button
+            class="btn pri"
+            value="ok"
+            style="background-color: #d0463e; border: none"
+          >
+            Delete Transaction
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Delete Transfer -->
+    <dialog id="dtdlg">
+      <form method="dialog" class="fm" id="dtf">
+        <h2 id="ttdlt">Delete Transfer</h2>
+        <p class="warning"></p>
+        <p class="mu">
+          This action cannot be undone. All records associated with this wallet
+          will also be deleted.
+        </p>
+        <div class="ac">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          ><button
+            class="btn pri"
+            value="ok"
+            style="background-color: #d0463e; border: none"
+          >
+            Delete Transfer
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span id="toast-message">Something went wrong.</span>
     </div>
-
-    <!-- Edit Wallet -->
-
-    <!-- Delete Wallet -->
 
     <!-- ============ TEMPLATES (cloned by JS and filled with data) ============ -->
     <!-- spending donut card -->
@@ -225,13 +383,13 @@
         <select data-f="w" aria-label="Wallet">
           <option value="">All wallets</option>
         </select>
+        <select data-f="c" aria-label="Category">
+          <option value="">All categories</option>
+        </select>
         <select data-f="t" aria-label="Type">
           <option value="">All types</option>
           <option value="income">Income</option>
           <option value="expense">Expense</option>
-        </select>
-        <select data-f="c" aria-label="Category">
-          <option value="">All categories</option>
         </select>
         <input type="date" data-f="from" aria-label="From date" />
         <input type="date" data-f="to" aria-label="To date" />
@@ -240,7 +398,7 @@
         <table>
           <thead>
             <tr>
-              <th><button data-k="date">Date</button></th>
+              <th><button class="on" data-k="date">Date</button></th>
               <th>Description</th>
               <th>Category</th>
               <th>Wallet</th>
@@ -266,7 +424,14 @@
           ><small class="mw mu" data-bind="wallet">Wallet</small>
         </td>
         <td><span class="dot"></span><span data-bind="cat">Category</span></td>
-        <td class="mu"><span data-bind="wallet">Wallet name</span></td>
+        <td class="mu">
+          <div style="display: flex; align-items: flex-start">
+            <span data-bind="wallet">Wallet name</span>
+            <small class="mw mu" id="wallet2" style="display: block"
+              >Wallet</small
+            >
+          </div>
+        </td>
         <td>
           <span class="ty"
             ><span class="ic"></span><span data-bind="type">Expense</span></span
