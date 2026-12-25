@@ -1,0 +1,123 @@
+/* ---- tabs: #signin / #signup ---- */
+const mode = () => (location.hash === "#signup" ? "signup" : "signin");
+function render() {
+  const m = mode();
+  $("#auth").hidden = false;
+  $$("[data-show]").forEach((e) => (e.hidden = e.dataset.show !== m));
+  $$(".seg button").forEach((b) => {
+    const on = b.dataset.m === m;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on);
+  });
+  document.title =
+    m === "signup" ? "Tally – Create account" : "Tally – Sign in";
+  $$("form").forEach((f) => {
+    const b = $("[type=submit]", f);
+    b.disabled = false;
+    b.textContent = b.dataset.label;
+  });
+}
+$$("[data-m]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      location.hash = b.dataset.m;
+    }),
+);
+addEventListener("hashchange", render);
+
+/* ---- validation ---- */
+const RULES = {
+  name: (v) => v.trim().length >= 2 || "Enter your full name",
+  email: (v) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ||
+    "Enter a valid email address",
+  pass: (v) => !!v || "Enter your password",
+  newpass: (v) => v.length >= 8 || "Use at least 8 characters",
+  terms: (v, el) => el.checked || "Please accept the terms to continue",
+};
+function check(el) {
+  const r = RULES[el.dataset.rule](el.value, el),
+    ok = r === true;
+  $(`[data-err="${el.id}"]`).textContent = ok ? "" : r;
+  el.setAttribute("aria-invalid", !ok);
+  return ok;
+}
+$$("[data-rule]").forEach((el) => {
+  el.addEventListener("blur", () => {
+    if (el.value || el.type === "checkbox") check(el);
+  });
+  el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
+    if (el.getAttribute("aria-invalid") === "true") check(el);
+  });
+});
+
+/* ---- password: show/hide + strength ---- */
+$("#su-pass").addEventListener("input", (e) => {
+  const v = e.target.value,
+    s = [
+      v.length >= 8,
+      /[a-z]/.test(v) && /[A-Z]/.test(v),
+      /\d/.test(v),
+      /[^A-Za-z0-9]/.test(v),
+    ].filter(Boolean).length;
+  const lvl = v ? Math.max(1, s) : 0;
+  $("#meter").dataset.l = lvl;
+  $("#strength").textContent = v
+    ? ["", "Weak", "Fair", "Good", "Strong"][lvl] + " password"
+    : "Use a mix of letters, numbers and symbols.";
+});
+
+/* ---- submit (simulated: connect your auth endpoint here) ---- */
+async function finish() {
+  const name = $("#su-name").value;
+  const email = $("#su-email").value;
+  const pass = $("#su-pass").value;
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password: pass,
+    options: {
+      data: {
+        display_name: name,
+      },
+    },
+  });
+
+  if (error) {
+    console.error("Sign up failed:", error.message);
+    return;
+  }
+
+  if (data) {
+    window.location.href = "index.html";
+  }
+
+  // Need to manually create a user record in the "users" table after sign-up
+
+  console.log("Sign up successful:", data);
+}
+
+$("#f-signup").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  finish();
+});
+
+async function resend() {
+  const { data, error } = await supabase.auth.resend({
+    type: "signup",
+    email: $("#su-email").value,
+    options: {
+      emailRedirectTo: "http://localhost:5173/index.html",
+    },
+  });
+
+  if (error) {
+    console.error("Failed to resend confirmation:", error.message);
+    return;
+  }
+
+  console.log("Confirmation email sent.");
+}
+
+/* ---- theme (same toggle and storage key as the dashboard) ---- */
+render();

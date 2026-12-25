@@ -342,6 +342,7 @@ h2 {
   margin-top: 18px;
   letter-spacing: -0.01em;
 }
+
 .menu {
   position: fixed;
   z-index: 20;
@@ -480,7 +481,9 @@ h2 {
 .fl input,
 .fl select,
 .fm input,
-.fm select {
+.fm select,
+input,
+select {
   background: var(--bg);
   border: 1px solid var(--bd);
   border-radius: 9px;
@@ -490,7 +493,8 @@ h2 {
   color: var(--tx);
 }
 .fl select,
-.fm select {
+.fm select,
+select {
   appearance: none;
   padding-right: 2em;
   background-image:
@@ -582,6 +586,13 @@ h2 {
   grid-auto-columns: minmax(185px, 1fr);
   overflow-x: auto;
   padding-bottom: 4px;
+}
+#home-wallets .wallet-empty {
+  min-height: 6.56em;
+}
+
+#home-wallets .wallet-empty .mu {
+  margin-top: -1.5em;
 }
 
 .wg {
@@ -689,9 +700,20 @@ th.n {
   background: var(--yd);
   color: var(--y);
 }
+.tw:has(.empty-row) table {
+  height: 100%;
+}
+.tw:has(.empty-row) tbody {
+  height: 100%;
+}
+.tw:has(.empty-row) .empty-row {
+  height: 100%;
+}
 .emp {
+  height: 100%;
   text-align: center;
-  padding: 44px 10px !important;
+  vertical-align: middle;
+  padding: 10px !important;
   color: var(--mu);
 }
 .emp b {
@@ -1400,7 +1422,8 @@ th button[data-dir="-1"]::after {
 th button[data-dir="1"]::after {
   content: " ↑";
 }
-/* ---- skeleton: while <main> has .loading, every [data-bind] renders as a shimmering block ---- */
+/* ---- skeleton: while a container has .loading, it and its contents render as a shimmering placeholder ---- */
+.loading,
 .loading [data-bind],
 .loading .dnw::before {
   background: linear-gradient(
@@ -1410,16 +1433,23 @@ th button[data-dir="1"]::after {
       var(--k1) 75%
     )
     0 0/200% 100%;
-  animation: shim 1.5s ease-in-out infinite;
+  animation: shim 1s ease-in-out infinite;
+}
+.loading {
+  color: transparent !important;
+  pointer-events: none;
+  user-select: none;
+}
+.loading * {
+  color: transparent !important;
+  pointer-events: none;
+  user-select: none;
 }
 .loading [data-bind] {
   display: inline-block;
   min-width: 64px;
   max-width: 100%;
   border-radius: 8px;
-  color: transparent !important;
-  pointer-events: none;
-  user-select: none;
   vertical-align: middle;
 }
 .loading [data-bind]:empty::before {
@@ -1448,6 +1478,7 @@ th button[data-dir="1"]::after {
   -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%);
   mask: radial-gradient(circle, transparent 52%, #000 53%);
 }
+
 @keyframes shim {
   to {
     background-position: -200% 0;

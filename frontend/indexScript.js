@@ -1,207 +1,226 @@
 import { supabase } from "./supabase.js";
-let records = 100;
-let P = 30;
+
+/* ---- Global variables ---- */
+let records;
+let P;
+let theme = localStorage.getItem("theme") || null;
 let sortKey = "date";
 let sortDirection = "desc";
 let sortAutomationKey = "date";
 let sortAutomationDirection = "asc";
 const TODAY = new Date();
-
-// our icon names -> Font Awesome names
-const FA = { off: "eye-slash", up: "arrow-up", down: "arrow-down" };
-
-// Temp Data
-const headerData = {
-  userdata: {
-    user_id: "uuid-001",
-    name: "Keith Low",
-    balance: 15000,
-    wallet: "4 wallets",
-  },
-
-  pastTotal: {
-    total: 15000,
-  },
-};
-
-const walletData = [
+let headerData;
+let userData;
+let walletData = [
   {
-    id: "uuid-001",
-    name: "Maybank",
+    id: "loading-wallet-1",
+    name: "Wallet 1",
+    purpose: "Personal",
+    balance: 1000,
+    currency: "MYR",
+    color: "#FF5733",
+  },
+  {
+    id: "loading-wallet-2",
+    name: "Wallet 2",
+    purpose: "Business",
+    balance: 5000,
+    currency: "USD",
+    color: "#33FF57",
+  },
+  {
+    id: "loading-wallet-3",
+    name: "Wallet 3",
     purpose: "Savings",
-    balance: 5000.0,
-    color: "#1E90FF",
-    pin: true,
-  },
-  {
-    id: "uuid-002",
-    name: "Wise",
-    balance: 1200.0,
-    purpose: "Savings",
-    color: "#9B59B6",
-    pin: false,
-  },
-  {
-    id: "uuid-003",
-    name: "Cash",
-    balance: 250.0,
-    purpose: "Cash",
-    color: "#2ECC71",
-    pin: false,
-  },
-  {
-    id: "uuid-004",
-    name: "Touch 'n Go",
-    balance: 850.0,
-    purpose: "E-wallet",
-    color: "#F39C12",
-    pin: true,
-  },
-  {
-    id: "uuid-005",
-    name: "ETF",
-    balance: 5000.0,
-    purpose: "Investment",
-    color: "#46f312",
-    pin: false,
+    balance: 2000,
+    currency: "SGD",
+    color: "#3357FF",
   },
 ];
-
-const CAT = {
-  Income: "#2ECC71",
-  Essential: "#F39C12",
-  Food: "#E67E22",
-  Transport: "#3498DB",
-  Shopping: "#9B59B6",
-  Entertainment: "#E74C3C",
-  Bills: "#34495E",
-  "Transfer In": "#1ABC9C",
-  "Transfer Out": "#F1C40F",
-};
-const transactionData = {
+let transactionData = {
   transactions: [
     {
-      id: "uuid-001",
-      wallet_name: "Maybank",
-      category: "Income",
-      amount: 4500.0,
-      date: "2026-12-01",
-      description: "Monthly salary",
-      alternate_wallet: "",
+      alternate_wallet: null,
+      amount: 1.5,
+      category: "Food",
+      currency: "MYR",
+      date: "2026-12-02",
+      description: "A&W",
+      id: 614,
+      transfer_group_id: null,
+      wallet_id: "1c7d176c-5f68-48ba-87c4-7ccacb10f6b2",
+      wallets: { name: "TNG" },
     },
     {
-      id: "uuid-002",
-      wallet_name: "Wise",
-      category: "Essential",
-      amount: 85.5,
+      alternate_wallet: null,
+      amount: 4.65,
+      category: "Shopping",
+      currency: "MYR",
+      date: "2026-12-02",
+      description: "Car Wash Cloth",
+      id: 613,
+      transfer_group_id: null,
+      wallet_id: "1c7d176c-5f68-48ba-87c4-7ccacb10f6b2",
+      wallets: { name: "TNG" },
+    },
+    {
+      alternate_wallet: null,
+      amount: 12.0,
+      category: "Food",
+      currency: "MYR",
       date: "2026-12-03",
-      description: "Groceries",
-      alternate_wallet: "",
-    },
-    {
-      id: "uuid-003",
-      wallet_name: "Maybank",
-      category: "Transfer In",
-      amount: 25.0,
-      date: "2026-12-05",
       description: "Lunch",
-      alternate_wallet: "TNG",
+      id: 612,
+      transfer_group_id: null,
+      wallet_id: "1c7d176c-5f68-48ba-87c4-7ccacb10f6b2",
+      wallets: { name: "TNG" },
     },
     {
-      id: "uuid-004",
-      wallet_name: "TNG",
-      category: "Transfer Out",
-      amount: 200.0,
-      date: "2026-12-06",
-      description: "Transfer to Wise",
-      alternate_wallet: "Wise",
+      alternate_wallet: null,
+      amount: 35.0,
+      category: "Transportation",
+      currency: "MYR",
+      date: "2026-12-04",
+      description: "Petrol",
+      id: 611,
+      transfer_group_id: null,
+      wallet_id: "1c7d176c-5f68-48ba-87c4-7ccacb10f6b2",
+      wallets: { name: "TNG" },
+    },
+    {
+      alternate_wallet: null,
+      amount: 8.9,
+      category: "Food",
+      currency: "MYR",
+      date: "2026-12-05",
+      description: "Coffee",
+      id: 610,
+      transfer_group_id: null,
+      wallet_id: "1c7d176c-5f68-48ba-87c4-7ccacb10f6b2",
+      wallets: { name: "TNG" },
     },
   ],
-  total: 1200,
+  total: 0,
 };
-
-const donutData = {
+let donutData = {
   categories: [
-    ["Food", 450.0],
-    ["Transport", 120.0],
-    ["Shopping", 300.0],
-    ["Entertainment", 80.0],
-    ["Bills", 250.0],
+    ["Food", 245.5],
+    ["Shopping", 189.9],
+    ["Transportation", 120.0],
+    ["Bills", 95.0],
+    ["Entertainment", 68.5],
+    ["Healthcare", 42.0],
   ],
-  total: 1200.0,
+  total: 0,
 };
-
-const automationData = {
+let dailyDonut = null;
+let weeklyDonut = null;
+let monthlyDonut = null;
+let yearlyDonut = null;
+let automationData = {
   automations: [
     {
-      id: "uuid-001",
-      wallet_name: "Maybank",
+      amount: 121,
       category: "Income",
-      amount: 4500.0,
-      date: "2026-12-15",
-      description: "Monthly salary",
-      recipient_wallet: "",
-      interval: "Monthly",
-      value: 6,
+      description: "w",
+      id: 21,
+      interval: "Daily",
+      scheduled_date: "2026-12-25",
       status: "Active",
+      user_id: "6dc6905e-1485-4133-a977-85833dea270d",
+      value: 121,
+      wallet_from: "09b10baa-7757-4836-9d08-fd9a46c4409e",
+      wallet_to: null,
     },
     {
-      id: "uuid-002",
-      wallet_name: "Maybank",
-      category: "Bills",
-      amount: 150.0,
-      date: "2026-12-16",
-      description: "Internet subscription",
-      recipient_wallet: "",
+      amount: 2,
+      category: "Food",
+      description: "Groceries",
+      id: 22,
       interval: "Monthly",
-      value: 3,
+      scheduled_date: "2026-12-26",
       status: "Active",
+      user_id: "6dc6905e-1485-4133-a977-85833dea270d",
+      value: 2,
+      wallet_from: "09b10baa-7757-4836-9d08-fd9a46c4409e",
+      wallet_to: null,
     },
     {
-      id: "uuid-003",
-      wallet_name: "Maybank",
-      category: "Transfer Out",
-      amount: 300.0,
-      date: "2026-12-30",
-      description: "Yearly Car Savings",
-      recipient_wallet: "Car Savings",
-      interval: "Yearly",
-      value: 1,
+      amount: 2,
+      category: "Food",
+      description: "Lunch",
+      id: 20,
+      interval: "Daily",
+      scheduled_date: "2026-12-27",
       status: "Active",
+      user_id: "6dc6905e-1485-4133-a977-85833dea270d",
+      value: 2,
+      wallet_from: "09b10baa-7757-4836-9d08-fd9a46c4409e",
+      wallet_to: null,
     },
     {
-      id: "uuid-004",
-      wallet_name: "Maybank",
-      category: "Transfer Out",
-      amount: 500.0,
-      date: "2027-02-15",
-      description: "Monthly savings",
-      recipient_wallet: "GXBank",
-      interval: "Monthly",
-      value: 1,
-      status: "Paused",
+      amount: 2,
+      category: "Transportation",
+      description: "Petrol",
+      id: 18,
+      interval: "Weekly",
+      scheduled_date: "2026-12-28",
+      status: "Active",
+      user_id: "6dc6905e-1485-4133-a977-85833dea270d",
+      value: 2,
+      wallet_from: "09b10baa-7757-4836-9d08-fd9a46c4409e",
+      wallet_to: null,
     },
     {
-      id: "uuid-005",
-      wallet_name: "GXBank",
+      amount: 2,
       category: "Shopping",
-      amount: 89.9,
-      date: "2026-12-20",
-      description: "Monthly subscription",
-      recipient_wallet: "",
-      interval: "Monthly",
-      value: 1,
-      status: "Paused",
+      description: "Online shopping",
+      id: 19,
+      interval: "Daily",
+      scheduled_date: "2026-12-29",
+      status: "Active",
+      user_id: "6dc6905e-1485-4133-a977-85833dea270d",
+      value: 2,
+      wallet_from: "09b10baa-7757-4836-9d08-fd9a46c4409e",
+      wallet_to: null,
     },
   ],
-  total: 5.0,
+  total: 0,
 };
+let CAT = {
+  temp: "#000000",
+  data: "#000000",
+};
+let filteredData;
+let toastTimeout;
+let toastReplaceTimeout;
+const main = $("#main");
+const menu = $("#menu");
+const tip = $("#tip");
+let rates = { MYR: null, USD: null, SGD: null };
+const FA = { off: "eye-slash", up: "arrow-up", down: "arrow-down" };
 
-/* ---- Page Process ---- */
-if (!location.hash) {
+/* ---- Load Site ---- */
+checkAuth();
+if (theme) {
+  document.documentElement.dataset.theme = theme;
+}
+
+if (
+  !location.hash &&
+  location.hash !== "wallets" &&
+  location.hash !== "settings" &&
+  location.hash !== "automations"
+) {
   location.hash = "home";
 }
-function navigate() {
+
+reload();
+loadPage();
+window.addEventListener("hashchange", navigate);
+
+/* ---- Helper functions ---- */
+async function loadPage() {
   const page = window.location.hash.slice(1);
 
   $("#v-home").hidden = page !== "home";
@@ -209,33 +228,82 @@ function navigate() {
   $("#v-settings").hidden = page !== "settings";
   $("#v-automations").hidden = page !== "automations";
 
+  if (page === "home") {
+    startLoading();
+    renderWallets($("#home-wallets"), walletData);
+    renderTransactionsTable($("#home-records"), walletData, CAT);
+    renderTransactions($("tbody"), transactionData);
+    renderDonut($("#home-donut"), donutData);
+  } else if (page === "wallets") {
+    startLoading();
+    renderWallets($("#all-wallets"), walletData);
+  } else if (page === "settings") {
+    startLoading();
+  } else if (page === "automations") {
+    startLoading();
+    renderAutomationTable();
+    renderAutomations($("#all-automations tbody"), automationData);
+  }
+  try {
+    userData = await fetchUserData();
+    document.documentElement.dataset.theme = theme;
+    rates = await fetchAllRates();
+    headerData = await fetchHeaderData();
+    walletData = await fetchWallet();
+    donutData = await cacheDonut();
+    transactionData = await fetchTransactions();
+    automationData = await fetchAutomations();
+    CAT = await fetchCAT();
+
+    render();
+  } finally {
+    if (page === "home") {
+      stopLoading();
+    } else if (page === "wallets") {
+      stopLoading();
+    } else if (page === "settings") {
+      stopLoading();
+    } else if (page === "automations") {
+      stopLoading();
+    }
+  }
+}
+
+function navigate() {
+  const page = window.location.hash.slice(1);
+  $("#v-home").hidden = page !== "home";
+  $("#v-wallets").hidden = page !== "wallets";
+  $("#v-settings").hidden = page !== "settings";
+  $("#v-automations").hidden = page !== "automations";
+
+  render();
+
   for (const a of $$(".nav[data-n]")) {
     a.classList.toggle("on", a.dataset.n === page);
   }
+}
 
+function render() {
+  const page = window.location.hash.slice(1);
   if (page === "home") {
-    renderProfile(headerData.userdata);
-    renderHeader(headerData.userdata, headerData.pastTotal);
+    renderProfile(userData);
+    renderHeader(headerData);
     renderWallets($("#home-wallets"), walletData);
     renderDonut($("#home-donut"), donutData);
     renderTransactionsTable($("#home-records"), walletData, CAT);
     renderTransactions($("tbody"), transactionData);
   } else if (page === "wallets") {
-    renderProfile(headerData.userdata);
+    renderProfile(userData);
     renderWallets($("#all-wallets"), walletData);
   } else if (page === "settings") {
-    renderProfile(headerData.userdata);
+    renderProfile(userData);
+    renderSettings();
   } else if (page === "automations") {
-    renderProfile(headerData.userdata);
+    renderProfile(userData);
     renderAutomationTable();
     renderAutomations($("#all-automations tbody"), automationData);
   }
 }
-
-navigate();
-window.addEventListener("hashchange", navigate);
-
-reload();
 
 // Windows reload
 function reload() {
@@ -253,7 +321,34 @@ function reload() {
   });
 }
 
-/* ---- Helpers ---- */
+// Check if the user is authenticated and redirect to landing page if not
+async function checkAuth() {
+  if (sessionStorage.getItem("CheckedAuth") === "true") {
+    return;
+  }
+
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession();
+
+  if (sessionError || !session?.access_token) {
+    window.location.href = "landing.html";
+    return;
+  }
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    window.location.href = "landing.html";
+    return;
+  }
+
+  sessionStorage.setItem("CheckedAuth", "true");
+}
 
 // Find the FIRST element that matches a CSS selector (inside "root", or the whole page)
 function $(s, r) {
@@ -305,199 +400,231 @@ function icon(el, n) {
   }
 }
 
-const main = $("#main");
-const menu = $("#menu");
-const tip = $("#tip");
+// Random color generator
+function randomColor() {
+  return (
+    "#" +
+    Math.floor(Math.random() * 16777215)
+      .toString(16)
+      .padStart(6, "0")
+  );
+}
 
-/* ---- Fetch data ---- */
-async function fetchUser() {
-  const { user, error } = await supabase.auth.getUser();
+// Open a small menu next to a button, with a list of items. Each item is [label, function].
+function openMenu(btn, items) {
+  menu.innerHTML = "";
+  for (const item of items) {
+    const label = item[0];
+    const fn = item[1];
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = fn;
+    menu.appendChild(b);
+  }
+
+  const r = btn.getBoundingClientRect();
+  menu.style.top = r.bottom + 4 + "px";
+  menu.style.left = Math.min(r.right - 160, innerWidth - 176) + "px";
+  menu.hidden = false;
+}
+
+function closeMenu() {
+  menu.hidden = true;
+}
+
+// Format a number as money, e.g. fmt(5, "MYR") -> "RM 5.00"
+function fmt(n, c) {
+  if (c === undefined) {
+    c = "MYR";
+  }
+  const formatter = new Intl.NumberFormat("en-MY", {
+    style: "currency",
+    currency: c,
+  });
+  return formatter.format(n);
+}
+
+// Format a date text like "2026-03-07" -> "7 Mar 2026"
+function fd(s) {
+  const date = new Date(s + "T00:00");
+  return date.toLocaleDateString("en-MY", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function showToast(message, type = "error") {
+  const toast = $("#toast");
+
+  clearTimeout(toastTimeout);
+  clearTimeout(toastReplaceTimeout);
+
+  function display() {
+    $("#toast-message").textContent = message;
+    toast.className = `toast ${type}`;
+
+    requestAnimationFrame(() => {
+      toast.classList.add("show");
+    });
+
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
+
+  if (toast.classList.contains("show")) {
+    toast.classList.remove("show");
+
+    toastReplaceTimeout = setTimeout(display, 250);
+  } else {
+    display();
+  }
+}
+
+// Start loading for any container (whole section, card, or main view)
+function startLoading(container = main) {
+  if (container) {
+    container.classList.add("loading");
+    container.setAttribute("aria-busy", "true");
+  }
+}
+
+// Stop loading for that container
+function stopLoading(container = main) {
+  if (container) {
+    container.classList.remove("loading");
+    container.removeAttribute("aria-busy");
+  }
+}
+
+/* ---- Fetch and Render ---- */
+// Others
+async function fetchCAT() {
+  const { data: catData, error } = await supabase
+    .from("categories")
+    .select("*");
   if (error) {
-    console.error("Error fetching user:", error);
+    console.error("Error fetching CAT colors:", error);
     return null;
   }
-  return user;
+
+  return Object.fromEntries(catData.map((cat) => [cat.category, cat.color]));
 }
 
-async function fetchWallet() {
-  const { wallets, error } = await supabase.from("wallets").select("*");
-  if (error) {
-    console.error("Error fetching wallets:", error);
-    return [];
-  }
-  return wallets;
-}
-
-async function fetchTransactions() {
-  const { tx, txError } = await supabase
-    .from("transactions")
-    .select("*")
-    .limit(records)
-    .order("date", {
-      ascending: false,
-    });
-  if (txError) {
-    console.error("Error fetching transactions:", txError);
-    return [];
-  }
-  return tx;
-}
-
-// Filter Records
-
-async function fetchFilterRecords(
-  tags,
-  wallet,
-  type,
-  category,
-  startDate,
-  endDate,
-) {
-  let query = supabase.from("transactions").select(
-    `
-      *,
-      wallets (
-        name
-      )
-    `,
+// Fetch exchange rate from Frankfurter API
+async function fetchExchangeRate(from, to) {
+  const response = await fetch(
+    `https://api.frankfurter.dev/v2/rate/${from}/${to}`,
   );
 
-  // Filter by transaction description / tags
-  if (tags) {
-    query = query.ilike("tags", `%${tags}%`);
+  if (!response.ok) {
+    throw new Error("Failed to fetch exchange rate.");
   }
 
-  // Filter by wallet name through the relationship
-  if (wallet) {
-    query = query.eq("wallets.name", wallet);
+  const data = await response.json();
+
+  return data.rate;
+}
+
+async function fetchAllRates() {
+  if (userData) {
+    const base = userData.currency;
+
+    for (const cur of Object.keys(rates)) {
+      if (cur === base) {
+        rates[cur] = 1;
+      } else {
+        const response = await fetch(
+          `https://api.frankfurter.dev/v2/rate/${cur}/${base}`,
+        );
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch ${cur} exchange rate.`);
+        }
+
+        const quote = await response.json();
+        rates[cur] = quote.rate;
+      }
+    }
+    return rates;
   }
+}
 
-  // Filter by transaction type
-  if (type === "Income") {
-    query = query.eq("category", "Income");
-  } else if (type === "Expense") {
-    query = query.not(
-      "category",
-      "in",
-      '("Income","Transfer In","Transfer Out")',
-    );
-  } else if (type === "Transfer") {
-    query = query.in("category", ["Transfer In", "Transfer Out"]);
-  }
+// User
+async function fetchUserData() {
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
-  // Filter by specific category
-  if (category) {
-    query = query.eq("category", category);
-  }
-
-  // Filter by date range
-  if (startDate) {
-    query = query.gte("date", startDate);
-  }
-
-  if (endDate) {
-    query = query.lte("date", endDate);
-  }
-
-  // Execute query
-  const { data, error, count } = await query.order("date", {
-    ascending: false,
-  });
-
-  if (error) {
-    console.error("Error fetching filtered records:", error);
+  if (authError || !user) {
+    console.error(authError);
     return null;
   }
 
-  return data;
-}
-
-async function fetchDonutData(days) {
-  const date = new Date();
-
-  const daysSinceMonday = (date.getDay() + 6) % 7;
-  const initialDate = date.setDate(date.getDate() - daysSinceMonday);
-  const endDate = date.setDate(initialDate.getDate() + 7);
-
-  const month = date.getMonth() + 1;
-
-  const year = date.getFullYear();
-
-  if (days === 1) {
-    const { donutData, error } = await supabase.rpc("get_daily_summary", {
-      selected_date: date,
-    });
-
-    if (error) {
-      console.error("Error fetching donut data:", error);
-      return [];
-    }
-  } else if (days === 7) {
-    const { donutData, error } = await supabase.rpc("get_weekly_summary", {
-      initial_date: initialDate,
-      end_date: endDate,
-    });
-
-    if (error) {
-      console.error("Error fetching donut data:", error);
-      return [];
-    }
-  } else if (days === 30) {
-    const { donutData, error } = await supabase.rpc("get_monthly_summary", {
-      selected_month: month,
-      selected_year: year,
-    });
-
-    if (error) {
-      console.error("Error fetching donut data:", error);
-      return [];
-    }
-  } else if (days === 365) {
-    const { donutData, error } = await supabase.rpc("get_yearly_summary", {
-      selected_year: year,
-    });
-
-    if (error) {
-      console.error("Error fetching donut data:", error);
-      return [];
-    }
-  }
-  return donutData;
-}
-
-async function fetchUserdata() {
-  const date = new Date();
-  const pastMonth = new Date(date.setDate(date.getDate() - 30))
-    .toISOString()
-    .split("T")[0];
-  const user = await fetchUser();
-  const id = user?.id;
-  if (!id) {
-    console.error("User ID not found.");
-    return null;
-  }
-  const { userdata, error } = await supabase
+  const { data: userdata, error } = await supabase
     .from("users")
     .select("*")
-    .eq("user_id", id)
+    .eq("user_id", user.id)
     .single();
-  const pastTotal = await supabase.rpc("get_historical_total", {
-    month: pastMonth,
-    user_id: id,
-  });
 
   if (error) {
     console.error("Error fetching user data:", error);
     return null;
   }
 
-  return { userdata, pastTotal };
+  theme = userdata.theme || "dark";
+  localStorage.setItem("theme", theme);
+
+  P = userdata.period || 30;
+  records = userdata.limit || 100;
+
+  return {
+    name: user.user_metadata?.display_name,
+    profile_picture: userdata.profile_picture,
+    currency: userdata.currency,
+  };
 }
 
-/* ---- Render data ---- */
-function renderHeader(userdata, pastTotal) {
-  let d = userdata.balance - pastTotal.total;
-  const prev = pastTotal.total;
+function renderProfile(userData) {
+  const nameParts = userData.name?.trim().split(/\s+/) || [];
+
+  $("#profile-avatar").textContent =
+    nameParts.length > 1
+      ? nameParts[0][0] + nameParts[1][0]
+      : nameParts[0]?.[0] || "?";
+  $("#profile-name").textContent = userData.name;
+  $("#profile-cur").textContent = userData.currency;
+}
+
+// Header
+async function fetchHeaderData() {
+  const date = new Date();
+  const pastMonth = new Date(date.setDate(date.getDate() - 30))
+    .toISOString()
+    .split("T")[0];
+
+  const { data: headerData, error: rpcError } = await supabase.rpc(
+    "get_historical_total",
+    {
+      selected_date: pastMonth,
+      myr_rate: rates.MYR,
+      usd_rate: rates.USD,
+      sgd_rate: rates.SGD,
+    },
+  );
+  if (rpcError) {
+    console.error("Error fetching user data:", rpcError);
+    return null;
+  }
+
+  return headerData[0];
+}
+
+function renderHeader(headerData) {
+  let d = headerData.current_total - headerData.historical_total;
+  const prev = headerData.historical_total;
   let pc = 0;
   if (prev) {
     pc = (d / Math.abs(prev)) * 100;
@@ -526,27 +653,48 @@ function renderHeader(userdata, pastTotal) {
       day: "numeric",
       month: "long",
     }),
-    balance: fmt(userdata.balance, "MYR"),
+    balance: fmt(headerData.current_total, "MYR"),
     chg: changeText,
   });
 }
 
-function renderProfile(userdata) {
-  $("#profile-avatar").textContent =
-    userdata.name.charAt(0) + userdata.name.split(" ")[1].charAt(0);
-  $("#profile-name").textContent = userdata.name;
-  $("#profile-wallets").textContent = userdata.wallet;
+// Wallet
+async function fetchWallet() {
+  const { data: wallets, error } = await supabase
+    .from("wallets")
+    .select("*")
+    .order("pin", { ascending: false })
+    .order("last_used", { ascending: false });
+
+  if (error) {
+    console.error("Error fetching wallets:", error);
+    return [];
+  }
+
+  return wallets;
 }
 
 function renderWallets(host, wallets) {
   host.innerHTML = "";
+
+  if (host === $("#all-wallets")) {
+    const count = wallets?.length || 0;
+    $("[data-bind='wcount']").textContent =
+      count + (count === 1 ? " wallet" : " wallets");
+  }
+
+  if (!wallets?.length) {
+    host.appendChild(tpl("t-wallet-empty"));
+    return;
+  }
+
   for (const w of wallets) {
     const c = tpl("t-wallet");
     bind(c, {
       name: w.name,
-      purpose: "Savings",
-      bal: fmt(w.balance, "MYR"),
-      cur: "MYR",
+      purpose: w.purpose,
+      bal: fmt(w.balance, w.currency),
+      cur: w.currency,
     });
 
     if (w.pin) {
@@ -595,6 +743,7 @@ function renderWallets(host, wallets) {
   };
 }
 
+// Transactions
 function renderTransactionsTable(host, w, cat) {
   host.innerHTML = "";
   const table = tpl("t-records");
@@ -676,11 +825,20 @@ function renderTransactionsTable(host, w, cat) {
     };
   }
   // Show more records
-  host.onclick = function (e) {
+  host.onclick = async function (e) {
     const more = e.target.closest("[data-act='more']");
     if (more) {
       records += 100;
-      renderTransactions($("tbody", transactionData));
+      startLoading($("#home-records"));
+      $('[data-f="q"]', host).value = "";
+      $('[data-f="w"]', host).value = "";
+      $('[data-f="t"]', host).value = "";
+      $('[data-f="c"]', host).value = "";
+      $('[data-f="from"]', host).value = "";
+      $('[data-f="to"]', host).value = "";
+      transactionData = await fetchTransactions();
+      renderTransactions($("tbody"), transactionData);
+      stopLoading($("#home-records"));
     }
   };
 
@@ -721,7 +879,15 @@ function renderTransactionsTable(host, w, cat) {
         } else if (element === "to") {
           filters.endDate = e.target.value;
         }
-        const result = await fetchFilterRecords(
+
+        const ori = Object.values(filters).every((value) => !value);
+        if (ori) {
+          renderTransactions($("tbody"), transactionData);
+          return;
+        }
+
+        startLoading($("#home-records"));
+        filteredData = await fetchFilterRecords(
           filters.q,
           filters.wallet,
           filters.type,
@@ -730,9 +896,10 @@ function renderTransactionsTable(host, w, cat) {
           filters.endDate,
         );
 
-        if (result && currentFilterId === latestFilterId) {
-          renderTransactions(host, result);
+        if (filteredData && currentFilterId === latestFilterId) {
+          renderTransactions($("tbody"), filteredData);
         }
+        stopLoading($("#home-records"));
       },
       element === "q" ? 1000 : 0,
     );
@@ -758,10 +925,44 @@ function sortTransactions(data, key, direction) {
   return data;
 }
 
+async function fetchTransactions() {
+  const { data: tx, error: txError } = await supabase
+    .from("transactions")
+    .select(
+      `
+    *,
+    wallets (
+      name
+    )
+  `,
+    )
+    .order("date", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(records);
+
+  if (txError) {
+    console.error("Error fetching transactions:", txError);
+    return [];
+  }
+
+  const { data: txCount, error } = await supabase.rpc("get_transaction_count");
+
+  if (error) {
+    console.error("Error fetching transaction count:", error);
+    return 0;
+  }
+
+  return { transactions: tx, total: txCount };
+}
+
 function renderTransactions(host, tx) {
   host.innerHTML = "";
   const data = tx.transactions;
   const count = data.length;
+
+  if (!data || data.length === 0) {
+    host.appendChild(tpl("t-empty"));
+  }
 
   for (const t of data) {
     const r = tplf("t-row");
@@ -798,10 +999,11 @@ function renderTransactions(host, tx) {
 
     bind(r, {
       id: t.id,
+      tid: t.transaction_id,
       date: fd(t.date),
       desc: t.description,
       cat: t.category,
-      wallet: t.wallet_name,
+      wallet: t.wallets.name,
       type: typeText,
       amt: sign + " " + fmt(t.amount, "MYR"),
     });
@@ -832,9 +1034,7 @@ function renderTransactions(host, tx) {
 
   // Update the record count
   let shownText = "";
-  if (data.length > 0) {
-    shownText = "Showing " + count + " of " + tx.total;
-  }
+  shownText = "Showing " + count + " of " + tx.total;
 
   bind($("#home-records"), {
     count: count + " records",
@@ -842,6 +1042,306 @@ function renderTransactions(host, tx) {
   });
 }
 
+async function fetchFilterRecords(
+  des,
+  wallet,
+  type,
+  category,
+  startDate,
+  endDate,
+) {
+  let query = supabase.from("transactions").select(`
+    *,
+    wallets!inner (
+      name
+    )
+  `);
+
+  // Filter by transaction description
+  if (des) {
+    query = query.ilike("description", `%${des}%`);
+  }
+
+  // Filter by wallet name
+  if (wallet) {
+    query = query.eq("wallets.name", wallet);
+  }
+
+  // Filter by transaction type
+  if (type === "Income") {
+    query = query.eq("category", "Income");
+  } else if (type === "Expense") {
+    query = query.not(
+      "category",
+      "in",
+      '("Income","Transfer In","Transfer Out")',
+    );
+  } else if (type === "Transfer") {
+    query = query.in("category", ["Transfer In", "Transfer Out"]);
+  }
+
+  // Filter by specific category
+  if (category) {
+    query = query.eq("category", category);
+  }
+
+  // Filter by date range
+  if (startDate) {
+    query = query.gte("date", startDate);
+  }
+
+  if (endDate) {
+    query = query.lte("date", endDate);
+  }
+
+  // Execute query
+  const { data, error } = await query
+    .order("date", { ascending: false })
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error("Error fetching filtered records:", error);
+    return null;
+  }
+
+  let count;
+  if (transactionData) {
+    count = transactionData.total;
+  }
+
+  return { transactions: data, total: count };
+}
+
+// Donut
+function clearDonutCache() {
+  dailyDonut = null;
+  weeklyDonut = null;
+  monthlyDonut = null;
+  yearlyDonut = null;
+}
+
+async function cacheDonut() {
+  if (P === 1) {
+    if (dailyDonut === null) {
+      dailyDonut = await fetchDonutData(P);
+    }
+    donutData = dailyDonut;
+  } else if (P === 7) {
+    if (weeklyDonut === null) {
+      weeklyDonut = await fetchDonutData(P);
+    }
+    donutData = weeklyDonut;
+  } else if (P === 30) {
+    if (monthlyDonut === null) {
+      monthlyDonut = await fetchDonutData(P);
+    }
+    donutData = monthlyDonut;
+  } else if (P === 365) {
+    if (yearlyDonut === null) {
+      yearlyDonut = await fetchDonutData(P);
+    }
+    donutData = yearlyDonut;
+  }
+  return donutData;
+}
+
+async function fetchDonutData(days) {
+  const date = new Date();
+
+  let result;
+
+  if (days === 1) {
+    const today = date.toISOString().split("T")[0];
+
+    result = await supabase.rpc("get_daily_summary", {
+      selected_date: today,
+      myr_rate: rates.MYR,
+      usd_rate: rates.USD,
+      sgd_rate: rates.SGD,
+    });
+  } else if (days === 7) {
+    const daysSinceMonday = (date.getDay() + 6) % 7;
+
+    const initial = new Date(date);
+    initial.setDate(date.getDate() - daysSinceMonday);
+
+    const end = new Date(initial);
+    end.setDate(initial.getDate() + 7);
+
+    const initialDate = initial.toISOString().split("T")[0];
+    const endDate = end.toISOString().split("T")[0];
+
+    result = await supabase.rpc("get_weekly_summary", {
+      initial_date: initialDate,
+      end_date: endDate,
+      myr_rate: rates.MYR,
+      usd_rate: rates.USD,
+      sgd_rate: rates.SGD,
+    });
+  } else if (days === 30) {
+    const month = date.getMonth() + 1;
+    const year = date.getFullYear();
+
+    result = await supabase.rpc("get_monthly_summary", {
+      selected_month: month,
+      selected_year: year,
+      myr_rate: rates.MYR,
+      usd_rate: rates.USD,
+      sgd_rate: rates.SGD,
+    });
+  } else if (days === 365) {
+    const year = date.getFullYear();
+
+    result = await supabase.rpc("get_yearly_summary", {
+      selected_year: year,
+      myr_rate: rates.MYR,
+      usd_rate: rates.USD,
+      sgd_rate: rates.SGD,
+    });
+  } else {
+    console.error("Invalid summary period:", days);
+    return { categories: [], total: 0 };
+  }
+
+  const { data, error } = result;
+
+  if (error) {
+    console.error("Error fetching donut data:", error);
+    return { categories: [], total: 0 };
+  }
+
+  return data;
+}
+
+function renderDonut(host, donutData) {
+  host.innerHTML = "";
+
+  const LBL = {
+    1: "Today",
+    7: "Last 7 days",
+    30: "Last 30 days",
+    365: "Last 12 months",
+  };
+
+  const donut = tpl("t-donut");
+  host.appendChild(donut);
+
+  // Highlight the selected period button
+  for (const b of $$(".seg button", host)) {
+    b.classList.toggle("on", Number(b.dataset.d) === P);
+  }
+
+  const dw = $(".dnw", host);
+  const svg = $("svg", dw);
+  const lg = $(".lg", host);
+  const none = $("[data-nodata]", host);
+  const e = donutData.categories;
+  const T = donutData.total;
+
+  //Display the Total Expense and Period
+  bind(host, { period: LBL[P], spent: fmt(T) });
+
+  const C = 2 * Math.PI * 88;
+
+  let cum = 0; // how much of the circle is already used
+
+  // Draw the circle background and one circle per category
+  let svgHtml = '<circle cx="120" cy="120" r="88" stroke="var(--s2)"/>';
+  for (let i = 0; i < e.length; i++) {
+    const c = e[i][0];
+    const v = e[i][1];
+    const L = (v / T) * C;
+    const dash = Math.max(L - 2, 0.5);
+    svgHtml +=
+      '<circle data-i="' +
+      i +
+      '" cx="120" cy="120" r="88" stroke="' +
+      CAT[c] +
+      '" stroke-dasharray="' +
+      dash +
+      " " +
+      C +
+      '" stroke-dashoffset="' +
+      -cum +
+      '"/>';
+    cum = cum + L;
+  }
+  svg.innerHTML = svgHtml;
+
+  // Draw the legend
+  lg.innerHTML = "";
+  if (e.length === 0) {
+    none.hidden = false;
+  } else {
+    none.hidden = true;
+  }
+  for (let i = 0; i < e.length; i++) {
+    const c = e[i][0];
+    const v = e[i][1];
+    const r = tpl("t-leg");
+    $("div", r).dataset.i = i;
+    $("i", r).style.background = CAT[c];
+    bind(r, {
+      name: c,
+      amt: fmt(v),
+      pct: ((v / T) * 100).toFixed(1) + "%",
+    });
+    lg.appendChild(r);
+  }
+
+  // Highlight slice number i (or nothing if i is null)
+  function hl(i) {
+    const somethingIsHovered = i !== null;
+    dw.classList.toggle("hv", somethingIsHovered);
+    for (const c of $$("circle[data-i]", dw)) {
+      c.classList.toggle("hi", Number(c.dataset.i) === i);
+    }
+    for (const d of $$(".lg div", host)) {
+      d.classList.toggle("hi", Number(d.dataset.i) === i);
+    }
+  }
+
+  // Show the tooltip next to the mouse
+  function showTip(e, name, val) {
+    $("#tn").textContent = name;
+    $("#tv").textContent = val;
+    tip.hidden = false;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 170) + "px";
+    tip.style.top = e.clientY + 14 + "px";
+  }
+
+  // Hover effects for both the circles and the legend rows
+  for (const el of $$("[data-i]", host)) {
+    el.onmouseenter = function () {
+      hl(Number(el.dataset.i));
+    };
+    el.onmouseleave = function () {
+      hl(null);
+      tip.hidden = true;
+    };
+    if (el.tagName === "circle") {
+      el.onmousemove = function (ev) {
+        const entry = e[Number(el.dataset.i)];
+        const c = entry[0];
+        const v = entry[1];
+        const percent = ((v / T) * 100).toFixed(1);
+        showTip(ev, c, fmt(v) + " · " + percent + "%");
+      };
+    }
+  }
+
+  // Clicking a period button (Today / 7 days / ...)
+  host.onclick = async function (e) {
+    const b = e.target.closest(".seg button");
+    if (b) {
+      P = Number(b.dataset.d);
+      donutData = await cacheDonut();
+      renderDonut(host, donutData);
+    }
+  };
+}
+
+// Automations
 function renderAutomationTable() {
   if (sortAutomationKey === "date" && sortAutomationDirection === "desc") {
     $("th button[data-k='date']", $("#all-automations")).innerHTML =
@@ -898,11 +1398,36 @@ function renderAutomationTable() {
   }
 }
 
+async function fetchAutomations() {
+  const { data: automations, error } = await supabase
+    .from("automation")
+    .select("*")
+    .order("scheduled_date", { ascending: true });
+  if (error) {
+    console.error("Error fetching automations:", error);
+    return;
+  }
+
+  const { data: automationCount, error: countError } = await supabase.rpc(
+    "get_automation_count",
+  );
+  if (countError) {
+    console.error("Error fetching automation count:", countError);
+    return;
+  }
+
+  return { automations: automations, total: automationCount };
+}
 function renderAutomations(host, automationData) {
   host.innerHTML = "";
   const data = automationData.automations;
   const count = data.length;
   let active = 0;
+
+  if (!data || data.length === 0) {
+    host.appendChild(tpl("t-empty-automation"));
+    return;
+  }
 
   for (const t of data) {
     const r = tplf("t-row-automation");
@@ -954,10 +1479,17 @@ function renderAutomations(host, automationData) {
     }
 
     let recipientWallet;
-    if (t.recipient_wallet === "" || t.recipient_wallet === null) {
+    if (t.wallet_to === "" || t.wallet_to === null) {
       recipientWallet = "";
     } else {
-      recipientWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${t.recipient_wallet}`;
+      let name;
+      for (const wallet of walletData) {
+        if (wallet.id === t.wallet_to) {
+          name = wallet.name;
+          break;
+        }
+      }
+      recipientWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${name}`;
     }
     $("#wallet2", r).innerHTML = recipientWallet;
 
@@ -970,12 +1502,17 @@ function renderAutomations(host, automationData) {
 
     $("[data-bind='status']", r).innerHTML = statusIcon;
 
+    for (const wallet of walletData) {
+      if (wallet.id === t.wallet_from) {
+        $("[data-bind='wallet']", r).textContent = wallet.name;
+        break;
+      }
+    }
     bind(r, {
       id: t.id,
-      date: fd(t.date),
+      date: fd(t.scheduled_date),
       desc: t.description,
       cat: t.category,
-      wallet: t.wallet_name,
       type: typeText,
       amt: sign + " " + fmt(t.amount, "MYR"),
       interval: interval,
@@ -1040,274 +1577,212 @@ function renderAutomations(host, automationData) {
   $("[data-bind='active']").textContent = active + " active automations";
 }
 
-function renderDonut(host, donutData) {
-  host.innerHTML = "";
-
-  const LBL = {
-    1: "Today",
-    7: "Last 7 days",
-    30: "Last 30 days",
-    365: "Last 12 months",
-  };
-
-  const donut = tpl("t-donut");
-  host.appendChild(donut);
-
-  // Highlight the selected period button
-  for (const b of $$(".seg button", host)) {
-    b.classList.toggle("on", Number(b.dataset.d) === P);
-  }
-
-  const dw = $(".dnw", host);
-  const svg = $("svg", dw);
-  const lg = $(".lg", host);
-  const none = $("[data-nodata]", host);
-  const e = donutData.categories;
-  const T = donutData.total;
-
-  //Display the Total Expense and Period
-  bind(host, { period: LBL[P], spent: fmt(T) });
-
-  const C = 2 * Math.PI * 88;
-
-  let cum = 0; // how much of the circle is already used
-
-  // Draw the circle background and one circle per category
-  let svgHtml = '<circle cx="120" cy="120" r="88" stroke="var(--s2)"/>';
-  for (let i = 0; i < e.length; i++) {
-    const c = e[i][0];
-    const v = e[i][1];
-    const L = (v / T) * C;
-    const dash = Math.max(L - 2, 0.5);
-    svgHtml +=
-      '<circle data-i="' +
-      i +
-      '" cx="120" cy="120" r="88" stroke="' +
-      CAT[c] +
-      '" stroke-dasharray="' +
-      dash +
-      " " +
-      C +
-      '" stroke-dashoffset="' +
-      -cum +
-      '"/>';
-    cum = cum + L;
-  }
-  svg.innerHTML = svgHtml;
-
-  // Draw the legend
-  lg.innerHTML = "";
-  for (let i = 0; i < e.length; i++) {
-    const c = e[i][0];
-    const v = e[i][1];
-    const r = tpl("t-leg");
-    $("div", r).dataset.i = i;
-    $("i", r).style.background = CAT[c];
-    bind(r, {
-      name: c,
-      amt: fmt(v),
-      pct: ((v / T) * 100).toFixed(1) + "%",
-    });
-    lg.appendChild(r);
-  }
-
-  // Highlight slice number i (or nothing if i is null)
-  function hl(i) {
-    const somethingIsHovered = i !== null;
-    dw.classList.toggle("hv", somethingIsHovered);
-    for (const c of $$("circle[data-i]", dw)) {
-      c.classList.toggle("hi", Number(c.dataset.i) === i);
-    }
-    for (const d of $$(".lg div", host)) {
-      d.classList.toggle("hi", Number(d.dataset.i) === i);
-    }
-  }
-
-  // Show the tooltip next to the mouse
-  function showTip(e, name, val) {
-    $("#tn").textContent = name;
-    $("#tv").textContent = val;
-    tip.hidden = false;
-    tip.style.left = Math.min(e.clientX + 14, innerWidth - 170) + "px";
-    tip.style.top = e.clientY + 14 + "px";
-  }
-
-  // Hover effects for both the circles and the legend rows
-  for (const el of $$("[data-i]", host)) {
-    el.onmouseenter = function () {
-      hl(Number(el.dataset.i));
-    };
-    el.onmouseleave = function () {
-      hl(null);
-      tip.hidden = true;
-    };
-    if (el.tagName === "circle") {
-      el.onmousemove = function (ev) {
-        const entry = e[Number(el.dataset.i)];
-        const c = entry[0];
-        const v = entry[1];
-        const percent = ((v / T) * 100).toFixed(1);
-        showTip(ev, c, fmt(v) + " · " + percent + "%");
-      };
-    }
-  }
-
-  // Clicking a period button (Today / 7 days / ...)
-  host.onclick = function (e) {
-    const b = e.target.closest(".seg button");
-    if (b) {
-      P = Number(b.dataset.d);
-      renderDonut(host, donutData);
-    }
-  };
-}
-
-/* ---- Functions ---- */
-
-// Open a small menu next to a button, with a list of items. Each item is [label, function].
-function openMenu(btn, items) {
-  menu.innerHTML = "";
-  for (const item of items) {
-    const label = item[0];
-    const fn = item[1];
-    const b = document.createElement("button");
-    b.textContent = label;
-    b.onclick = fn;
-    menu.appendChild(b);
-  }
-
-  const r = btn.getBoundingClientRect();
-  menu.style.top = r.bottom + 4 + "px";
-  menu.style.left = Math.min(r.right - 160, innerWidth - 176) + "px";
-  menu.hidden = false;
-}
-
-function closeMenu() {
-  menu.hidden = true;
-}
-
-// Format a number as money, e.g. fmt(5, "MYR") -> "RM 5.00"
-function fmt(n, c) {
-  if (c === undefined) {
-    c = "MYR";
-  }
-  const formatter = new Intl.NumberFormat("en-MY", {
-    style: "currency",
-    currency: c,
-  });
-  return formatter.format(n);
-}
-
-// Format a date text like "2026-03-07" -> "7 Mar 2026"
-function fd(s) {
-  const date = new Date(s + "T00:00");
-  return date.toLocaleDateString("en-MY", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-let toastTimeout;
-let toastReplaceTimeout;
-
-function showToast(message, type = "error") {
-  const toast = $("#toast");
-
-  clearTimeout(toastTimeout);
-  clearTimeout(toastReplaceTimeout);
-
-  function display() {
-    $("#toast-message").textContent = message;
-    toast.className = `toast ${type}`;
-
-    requestAnimationFrame(() => {
-      toast.classList.add("show");
-    });
-
-    toastTimeout = setTimeout(() => {
-      toast.classList.remove("show");
-    }, 3000);
-  }
-
-  if (toast.classList.contains("show")) {
-    toast.classList.remove("show");
-
-    toastReplaceTimeout = setTimeout(display, 250);
+// Settings
+function renderSettings() {
+  const b = $("#th");
+  if (theme === "dark") {
+    icon(b, "sun");
+    $("span:not(.ic)", b).textContent = "Light Mode";
   } else {
-    display();
+    icon(b, "moon");
+    $("span:not(.ic)", b).textContent = "Dark Mode";
   }
 }
 
-// Global Action
-document.addEventListener("click", function (e) {
-  const actElement = e.target.closest("[data-act]");
-  let a;
-  if (actElement) {
-    a = actElement.dataset.act;
-  }
-  if (a === "new") {
-    createW();
-  }
-  if (a === "newa") {
-    createAutomation();
-  }
-});
-
+/* ---- Project Features ---- */
 // Create Wallet Dialog
 function createW() {
-  const dlg = $("#cdlg");
-  dlg.showModal();
-
   // Color Picker Synchronization
   const hexInput = $("#ccolorHex");
   const colorInput = $("#ccolorPicker");
+  const dlg = $("#cdlg");
 
-  console.log(hexInput, colorInput);
+  const color = randomColor();
+  hexInput.value = color;
+  colorInput.value = color;
 
-  colorInput.addEventListener("input", function () {
+  colorInput.oninput = function () {
     hexInput.value = colorInput.value;
-  });
+  };
 
-  hexInput.addEventListener("input", function () {
+  hexInput.oninput = function () {
     if (!hexInput.value.startsWith("#")) {
       colorInput.value = "#" + hexInput.value;
     } else {
       colorInput.value = hexInput.value;
     }
-  });
+  };
+
+  $("#cwf").onsubmit = async function (e) {
+    e.preventDefault();
+    const name = $("#cwf input[name='name']").value.trim();
+    const purpose = $("#cwf input[name='purpose']").value.trim();
+    const colorHex = $("#ccolorHex").value;
+    const cur = $("#cwf select[name='cur']").value;
+    const amt = parseFloat($("#cwf input[name='bal']").value) || 0;
+
+    if (!name || !purpose || !colorHex || !cur) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    if (/^#[0-9A-Fa-f]{6}$/.test(colorHex) === false) {
+      showToast(
+        "Invalid color hex code. Please enter a valid hex code.",
+        "error",
+      );
+      return;
+    }
+
+    if (amt < 0) {
+      showToast("Balance cannot be negative.", "error");
+      return;
+    }
+
+    const date = new Date().toISOString();
+    const { error } = await supabase.from("wallets").insert({
+      name: name,
+      balance: amt,
+      last_used: date,
+      pin: false,
+      purpose: purpose,
+      currency: cur,
+      color: colorHex,
+    });
+
+    if (error) {
+      showToast("Failed to create wallet. Please try again.", "error");
+      return;
+    }
+
+    $("#cwf").reset();
+    $("#cdlg").close();
+    if (location.hash === "#home") {
+      startLoading($("#home-wallets"));
+      walletData = await fetchWallet();
+      renderWallets($("#home-wallets"), walletData);
+      stopLoading($("#home-wallets"));
+    } else if (location.hash === "#wallets") {
+      startLoading($("#all-wallets"));
+      walletData = await fetchWallet();
+      renderWallets($("#all-wallets"), walletData);
+      stopLoading($("#all-wallets"));
+    }
+    showToast("Wallet created successfully.", "success");
+  };
+
+  dlg.showModal();
 }
 
 // Edit Wallet Dialog
 function editW(walletId) {
   const dlg = $("#edlg");
-  for (const w of walletData) {
+  let w;
+  for (w of walletData) {
     if (w.id === walletId) {
       $("#ewf input[name='name']").value = w.name;
       $("#ewf input[name='purpose']").value = w.purpose;
       $("#ewf input[name='colorHex']").value = w.color;
       $("#ewf input[name='colorPicker']").value = w.color;
-      $("#ewf select[name='cur']").value = "MYR";
+      $("#ewf select[name='cur']").value = w.currency;
       break;
     }
   }
-  dlg.showModal();
 
   // Color Picker Synchronization
-  const hexInput = $("#ecolorHex");
-  const colorInput = $("#ecolorPicker");
+  const ehexInput = $("#ecolorHex");
+  const ecolorInput = $("#ecolorPicker");
 
-  colorInput.addEventListener("input", function () {
-    hexInput.value = colorInput.value;
-  });
+  ecolorInput.oninput = function () {
+    ehexInput.value = ecolorInput.value;
+  };
 
-  hexInput.addEventListener("input", function () {
-    if (!hexInput.value.startsWith("#")) {
-      colorInput.value = "#" + hexInput.value;
+  ehexInput.oninput = function () {
+    if (!ehexInput.value.startsWith("#")) {
+      ecolorInput.value = "#" + ehexInput.value;
     } else {
-      colorInput.value = hexInput.value;
+      ecolorInput.value = ehexInput.value;
     }
-  });
+  };
+
+  $("#ewf").onsubmit = async function (e) {
+    e.preventDefault();
+    const name = $("#ewf input[name='name']").value.trim();
+    const purpose = $("#ewf input[name='purpose']").value.trim();
+    const colorHex = $("#ecolorHex").value;
+    const cur = $("#ewf select[name='cur']").value;
+
+    if (!name || !purpose || !colorHex || !cur) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    if (
+      name === w.name &&
+      purpose === w.purpose &&
+      colorHex === w.color &&
+      cur === w.currency
+    ) {
+      $("#ewf").reset();
+      $("#edlg").close();
+      showToast("No changes made to the wallet.", "success");
+      return;
+    }
+
+    if (/^#[0-9A-Fa-f]{6}$/.test(colorHex) === false) {
+      showToast(
+        "Invalid color hex code. Please enter a valid hex code.",
+        "error",
+      );
+      return;
+    }
+
+    const date = new Date().toISOString();
+    const { error } = await supabase
+      .from("wallets")
+      .update({
+        name: name,
+        purpose: purpose,
+        currency: cur,
+        last_used: date,
+        color: colorHex,
+      })
+      .eq("id", walletId);
+
+    if (error) {
+      showToast("Failed to update wallet. Please try again.", "error");
+      return;
+    }
+
+    if (w.currency !== cur) {
+      const exchangeRate = await fetchExchangeRate(w.currency, cur);
+      const { data, error } = await supabase.rpc("change_wallet_currency", {
+        p_wallet_id: walletId,
+        p_currency: cur,
+        p_rate: exchangeRate,
+      });
+      if (error) {
+        showToast("Failed to update wallet currency.", "error");
+        return;
+      }
+    }
+
+    $("#ewf").reset();
+    $("#edlg").close();
+    if (location.hash === "#home") {
+      startLoading($("#home-wallets"));
+      walletData = await fetchWallet();
+      renderWallets($("#home-wallets"), walletData);
+      stopLoading($("#home-wallets"));
+    } else if (location.hash === "#wallets") {
+      startLoading();
+      walletData = await fetchWallet();
+      renderWallets($("#all-wallets"), walletData);
+      stopLoading();
+    }
+    showToast("Wallet updated successfully.", "success");
+  };
+  dlg.showModal();
 }
 
 // Delete Wallet Dialog
@@ -1325,6 +1800,44 @@ function deleteW(walletId) {
       break;
     }
   }
+
+  $("#dlwf").onsubmit = async function (e) {
+    e.preventDefault();
+    const { error } = await supabase
+      .from("wallets")
+      .delete()
+      .eq("id", walletId);
+    if (error) {
+      showToast("Failed to delete wallet. Please try again.", "error");
+      return;
+    }
+
+    dlg.close();
+
+    if (location.hash === "#home") {
+      startLoading();
+      headerData = await fetchHeaderData();
+      walletData = await fetchWallet();
+      clearDonutCache();
+      donutData = await cacheDonut();
+      transactionData = await fetchTransactions();
+      renderHeader(headerData);
+      renderWallets($("#home-wallets"), walletData);
+      renderTransactions($("tbody"), transactionData);
+      renderDonut($("#home-donut"), donutData);
+      stopLoading();
+    } else if (location.hash === "#wallets") {
+      startLoading();
+      headerData = await fetchHeaderData();
+      walletData = await fetchWallet();
+      clearDonutCache();
+      donutData = await cacheDonut();
+      transactionData = await fetchTransactions();
+      renderWallets($("#all-wallets"), walletData);
+      stopLoading();
+    }
+    showToast("Wallet deleted successfully.", "success");
+  };
   dlg.showModal();
 }
 
@@ -1371,6 +1884,82 @@ function editTransaction(transactionId) {
     deleteTransaction(transactionId);
   };
 
+  $("#etf").onsubmit = async function (e) {
+    e.preventDefault();
+    const date = $("#etf input[name='date']").value;
+    const description = $("#etf input[name='des']").value.trim();
+    const category = $("#etf select[name='cat']").value;
+    const amount = parseFloat($("#etf input[name='amount']").value);
+
+    if (!date || !description || !category || isNaN(amount)) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    if (amount <= 0) {
+      showToast("Amount must be greater than zero.", "error");
+      return;
+    }
+
+    if (
+      date === transaction.date &&
+      description === transaction.description &&
+      category === transaction.category &&
+      amount === transaction.amount
+    ) {
+      $("#etf").reset();
+      dlg.close();
+      showToast("No changes made to the transaction.", "success");
+      return;
+    }
+    const { data, error } = await supabase.rpc("edit_transaction", {
+      p_transaction_id: transactionId,
+      p_date: date,
+      p_description: description,
+      p_category: category,
+      p_amount: amount,
+    });
+
+    if (error) {
+      showToast("Failed to update transaction.", "error");
+      return;
+    }
+
+    $("#etf").reset();
+    dlg.close();
+    if (amount !== transaction.amount) {
+      startLoading();
+      clearDonutCache();
+      headerData = await fetchHeaderData();
+      donutData = await cacheDonut();
+      walletData = await fetchWallet();
+      transactionData = await fetchTransactions();
+
+      renderHeader(headerData);
+      renderWallets($("#home-wallets"), walletData);
+      renderDonut($("#home-donut"), donutData);
+      renderTransactions($("tbody"), transactionData);
+      stopLoading();
+    } else if (category !== transaction.category || date !== transaction.date) {
+      startLoading($("#home-donut"));
+      startLoading($("#home-records"));
+      clearDonutCache();
+      donutData = await cacheDonut();
+      transactionData = await fetchTransactions();
+
+      renderDonut($("#home-donut"), donutData);
+      renderTransactions($("tbody"), transactionData);
+      stopLoading($("#home-donut"));
+      stopLoading($("#home-records"));
+    } else {
+      startLoading($("#home-records"));
+      transactionData = await fetchTransactions();
+      renderTransactions($("tbody"), transactionData);
+      stopLoading($("#home-records"));
+    }
+    showToast("Transaction updated successfully.", "success");
+  };
+
   dlg.showModal();
 }
 
@@ -1384,8 +1973,59 @@ function deleteTransaction(transactionId, type = "Transaction") {
 
   if (type === "Transfer") {
     warning.textContent = `Delete this ${fmt(tData.amount)} transfer to ${tData.alternate_wallet}?`;
+
+    $("#dtf").onsubmit = async function (e) {
+      e.preventDefault();
+      const { error } = await supabase.rpc("delete_transfer", {
+        p_transfer_id: tData.transfer_group_id,
+      });
+
+      if (error) {
+        showToast("Failed to delete transfer.", "error");
+        return;
+      }
+
+      dlg.close();
+
+      startLoading($("#home-wallet"));
+      startLoading($("#home-records"));
+      walletData = await fetchWallet();
+      transactionData = await fetchTransactions();
+      renderWallets($("#home-wallets"), walletData);
+      renderTransactions($("tbody"), transactionData);
+      stopLoading($("#home-wallet"));
+      stopLoading($("#home-records"));
+      showToast(`${type} deleted successfully.`, "success");
+    };
   } else {
     warning.textContent = `Delete "${tData.description}" (${tData.category}) transaction of ${fmt(tData.amount)}?`;
+
+    $("#drf").onsubmit = async function (e) {
+      e.preventDefault();
+      const { error } = await supabase.rpc("delete_transaction", {
+        p_transaction_id: transactionId,
+      });
+
+      if (error) {
+        showToast("Failed to delete transaction.", "error");
+        return;
+      }
+
+      dlg.close();
+
+      startLoading();
+      headerData = await fetchHeaderData();
+      walletData = await fetchWallet();
+      clearDonutCache();
+      donutData = await cacheDonut();
+      transactionData = await fetchTransactions();
+      renderHeader(headerData);
+      renderWallets($("#home-wallets"), walletData);
+      renderDonut($("#home-donut"), donutData);
+      renderTransactions($("tbody"), transactionData);
+      stopLoading();
+      showToast(`${type} deleted successfully.`, "success");
+    };
   }
 
   dlg.showModal();
@@ -1413,8 +2053,8 @@ function createAutomation() {
   $("#ef select[name='recipient']").innerHTML = "";
 
   for (const w of walletData) {
-    $("#cf select[name='wallet']").add(new Option(w.name, w.name));
-    $("#cf select[name='recipient']").add(new Option(w.name, w.name));
+    $("#cf select[name='wallet']").add(new Option(w.name, w.id));
+    $("#cf select[name='recipient']").add(new Option(w.name, w.id));
   }
 
   $("#cf select[name='recipient']").hidden = true;
@@ -1430,6 +2070,142 @@ function createAutomation() {
   });
 
   dlg.showModal();
+
+  $("#cf").onsubmit = async function (e) {
+    e.preventDefault();
+    const date = $("#cf input[name='date']").value;
+    const description = $("#cf input[name='des']").value.trim();
+    const category = $("#cf select[name='cat']").value;
+    const wallet = $("#cf select[name='wallet']").value;
+    const intervalUnit = $("#cf select[name='interval-unit']").value;
+    const intervalValue = parseInt($("#cf input[name='interval-value']").value);
+    const amount = parseFloat($("#cf input[name='amount']").value);
+    const recipient_wallet =
+      category === "Transfer" ? $("#cf select[name='recipient']").value : "";
+
+    if (
+      !date ||
+      !description ||
+      !category ||
+      !wallet ||
+      isNaN(intervalValue) ||
+      isNaN(amount)
+    ) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    if (date < today) {
+      showToast("Scheduled date cannot be in the past.", "error");
+      return;
+    }
+
+    if (category === "Transfer" && !recipient_wallet) {
+      showToast("Please select a recipient wallet for the transfer.", "error");
+      return;
+    }
+
+    if (category === "Transfer" && wallet === recipient_wallet) {
+      showToast("Sender and recipient wallets cannot be the same.", "error");
+      return;
+    }
+
+    if (intervalValue <= 0) {
+      showToast("Interval value must be greater than zero.", "error");
+      return;
+    }
+
+    if (amount <= 0) {
+      showToast("Amount must be greater than zero.", "error");
+      return;
+    }
+
+    const { error } = await supabase.from("automation").insert({
+      scheduled_date: date,
+      description: description,
+      category: category === "Transfer" ? "Transfer Out" : category,
+      wallet_from: wallet,
+      interval: intervalUnit,
+      value: intervalValue,
+      amount: amount,
+      wallet_to: recipient_wallet ? recipient_wallet : null,
+    });
+
+    if (error) {
+      console.error("Error creating automation:", error);
+      showToast("Failed to create automation. Please try again.", "error");
+      return;
+    }
+
+    dlg.close();
+    $("#cf").reset();
+    startLoading();
+    automationData = await fetchAutomations();
+    renderAutomations($("#all-automations tbody"), automationData);
+    if (date === today) {
+      let wallet_from, wallet_to;
+      for (const w of walletData) {
+        if (w.id === wallet) {
+          wallet_from = w;
+        } else if (w.id === recipient_wallet) {
+          wallet_to = w;
+        }
+      }
+      if (category === "Transfer") {
+        const transfer_id = crypto.randomUUID();
+
+        const { data, error } = await supabase.rpc("create_transfer", {
+          p_source_wallet_id: wallet,
+          p_recipient_wallet_id: recipient_wallet,
+          p_source_wallet_name: wallet_from.name,
+          p_recipient_wallet_name: wallet_to.name,
+          p_date: new Date().toISOString().split("T")[0],
+          p_amount: amount,
+          p_currency: wallet_from.currency,
+          p_transfer_id: transfer_id,
+        });
+
+        if (error) {
+          showToast("Failed to create transfer.", "error");
+          return;
+        }
+      } else if (category === "Income") {
+        const { data, error } = await supabase.rpc("create_income", {
+          p_wallet_id: wallet,
+          p_date: date,
+          p_description: description,
+          p_amount: amount,
+          p_currency: wallet_from.currency,
+        });
+
+        if (error) {
+          showToast("Failed to create income transaction.", "error");
+          return;
+        }
+      } else {
+        const { data, error } = await supabase.rpc("create_expense", {
+          p_wallet_id: wallet,
+          p_date: date,
+          p_description: description,
+          p_category: category,
+          p_amount: amount,
+          p_currency: wallet_from.currency,
+        });
+
+        if (error) {
+          showToast("Failed to create transaction.", "error");
+          return;
+        }
+      }
+      headerData = await fetchHeaderData();
+      clearDonutCache();
+      donutData = await cacheDonut();
+      walletData = await fetchWallet();
+      transactionData = await fetchTransactions();
+    }
+    stopLoading();
+    showToast("Automation created successfully.", "success");
+  };
 }
 
 // Edit Automation Dialog
@@ -1461,35 +2237,14 @@ function editAutomation(automationId) {
   $("#ef select[name='recipient']").innerHTML = "";
 
   for (const w of walletData) {
-    $("#ef select[name='wallet']").add(new Option(w.name, w.name));
-    $("#ef select[name='recipient']").add(new Option(w.name, w.name));
+    $("#ef select[name='wallet']").add(new Option(w.name, w.id));
+    $("#ef select[name='recipient']").add(new Option(w.name, w.id));
   }
 
   if (automation.category === "Transfer Out") {
     $("#ef select[name='recipient']").hidden = false;
   } else {
     $("#ef select[name='recipient']").hidden = true;
-  }
-
-  select.addEventListener("change", function () {
-    const recipient = $('[name="recipient"]', $("#ef"));
-
-    if (select.value === "Transfer") {
-      recipient.hidden = false;
-    } else {
-      recipient.hidden = true;
-    }
-  });
-
-  let intervalValue;
-  if (automation.interval === "Daily") {
-    intervalValue = "day";
-  } else if (automation.interval === "Weekly") {
-    intervalValue = "week";
-  } else if (automation.interval === "Monthly") {
-    intervalValue = "month";
-  } else if (automation.interval === "Yearly") {
-    intervalValue = "year";
   }
 
   let categoryValue;
@@ -1499,16 +2254,16 @@ function editAutomation(automationId) {
     categoryValue = automation.category;
   }
 
-  $("#ef input[name='date']").value = automation.date;
+  $("#ef input[name='date']").value = automation.scheduled_date;
   $("#ef input[name='des']").value = automation.description;
   $("#ef select[name='cat']").value = categoryValue;
-  $("#ef select[name='wallet']").value = automation.wallet_name;
-  $("#ef select[name='interval-unit']").value = intervalValue;
+  $("#ef select[name='wallet']").value = automation.wallet_from;
+  $("#ef select[name='interval-unit']").value = automation.interval;
   $("#ef input[name='interval-value']").value = automation.value;
   $("#ef input[name='amount']").value = automation.amount;
 
-  if (automation.recipient_wallet) {
-    $("#ef select[name='recipient']").value = automation.recipient_wallet;
+  if (automation.wallet_to) {
+    $("#ef select[name='recipient']").value = automation.wallet_to;
   }
 
   $("#delete-automation-btn").onclick = function () {
@@ -1518,7 +2273,162 @@ function editAutomation(automationId) {
   };
 
   dlg.showModal();
+
+  $("#ef").onsubmit = async function (e) {
+    e.preventDefault();
+    const date = $("#ef input[name='date']").value;
+    const description = $("#ef input[name='des']").value.trim();
+    const category = $("#ef select[name='cat']").value;
+    const wallet = $("#ef select[name='wallet']").value;
+    const intervalUnit = $("#ef select[name='interval-unit']").value;
+    const intervalValue = parseInt($("#ef input[name='interval-value']").value);
+    const amount = parseFloat($("#ef input[name='amount']").value);
+    const recipient_wallet =
+      category === "Transfer" ? $("#ef select[name='recipient']").value : null;
+
+    const today = new Date().toISOString().split("T")[0];
+    if (date < today) {
+      showToast("Scheduled date cannot be in the past.", "error");
+      return;
+    }
+
+    if (category === "Transfer" && !recipient_wallet) {
+      showToast("Please select a recipient wallet for the transfer.", "error");
+      return;
+    }
+
+    if (category === "Transfer" && wallet === recipient_wallet) {
+      showToast("Sender and recipient wallets cannot be the same.", "error");
+      return;
+    }
+
+    if (intervalValue <= 0) {
+      showToast("Interval value must be greater than zero.", "error");
+      return;
+    }
+
+    if (amount <= 0) {
+      showToast("Amount must be greater than zero.", "error");
+      return;
+    }
+
+    if (
+      date === automation.scheduled_date &&
+      description === automation.description &&
+      category === categoryValue &&
+      wallet === automation.wallet_from &&
+      intervalUnit === automation.interval &&
+      intervalValue === automation.value &&
+      amount === automation.amount &&
+      recipient_wallet === automation.wallet_to
+    ) {
+      showToast("No changes made to the automation.", "success");
+      $("#ef").reset();
+      dlg.close();
+      return;
+    }
+
+    const { error } = await supabase
+      .from("automation")
+      .update({
+        scheduled_date: date,
+        description: description,
+        category: category === "Transfer" ? "Transfer Out" : category,
+        wallet_from: wallet.id,
+        interval: intervalUnit,
+        value: intervalValue,
+        amount: amount,
+        wallet_to: recipient_wallet?.id || null,
+      })
+      .eq("id", automationId);
+
+    if (error) {
+      showToast("Failed to update automation. Please try again.", "error");
+      return;
+    }
+
+    dlg.close();
+    $("#cf").reset();
+    startLoading();
+    automationData = await fetchAutomations();
+    renderAutomations($("#all-automations tbody"), automationData);
+    if (date === today) {
+      let wallet_from, wallet_to;
+      for (const w of walletData) {
+        if (w.id === wallet) {
+          wallet_from = w;
+        }
+        if (recipient_wallet) {
+          if (w.id === recipient_wallet.id) {
+            wallet_to = w;
+          }
+        }
+      }
+      if (category === "Transfer") {
+        const transfer_id = crypto.randomUUID();
+        const { data, error } = await supabase.rpc("create_transfer", {
+          p_source_wallet_id: wallet,
+          p_recipient_wallet_id: recipient_wallet,
+          p_source_wallet_name: wallet_from.name,
+          p_recipient_wallet_name: wallet_to.name,
+          p_date: new Date().toISOString().split("T")[0],
+          p_amount: amount,
+          p_currency: wallet_from.currency,
+          p_transfer_id: transfer_id,
+        });
+
+        if (error) {
+          showToast("Failed to create transfer.", "error");
+          return;
+        }
+      } else if (category === "Income") {
+        const { data, error } = await supabase.rpc("create_income", {
+          p_wallet_id: wallet,
+          p_date: date,
+          p_description: description,
+          p_amount: amount,
+          p_currency: wallet_from.currency,
+        });
+
+        if (error) {
+          showToast("Failed to create income transaction.", "error");
+          return;
+        }
+      } else {
+        const { data, error } = await supabase.rpc("create_expense", {
+          p_wallet_id: wallet,
+          p_date: date,
+          p_description: description,
+          p_category: category,
+          p_amount: amount,
+          p_currency: wallet_from.currency,
+        });
+
+        if (error) {
+          showToast("Failed to create transaction.", "error");
+          return;
+        }
+      }
+      headerData = await fetchHeaderData();
+      clearDonutCache();
+      donutData = await cacheDonut();
+      walletData = await fetchWallet();
+      transactionData = await fetchTransactions();
+    }
+    stopLoading();
+    showToast("Automation updated successfully.", "success");
+  };
 }
+
+$("#ef select[name='cat']").addEventListener("change", function () {
+  const recipient = $('[name="recipient"]', $("#ef"));
+
+  if (select.value === "Transfer") {
+    recipient.hidden = false;
+  } else {
+    recipient.hidden = true;
+  }
+});
 
 // Delete Automation Dialog
 function deleteAutomation(automationId) {
@@ -1560,4 +2470,91 @@ function deleteAutomation(automationId) {
   warning.textContent = `Delete "${a.description}" automation scheduled for ${interval}?`;
 
   dlg.showModal();
+
+  $("#daf").onsubmit = async function (e) {
+    e.preventDefault();
+    const { error } = await supabase
+      .from("automation")
+      .delete()
+      .eq("id", automationId);
+
+    if (error) {
+      showToast("Failed to delete automation. Please try again.", "error");
+      return;
+    }
+
+    dlg.close();
+    startLoading();
+    automationData = await fetchAutomations();
+    renderAutomations($("#all-automations tbody"), automationData);
+    stopLoading();
+    showToast("Automation deleted successfully.", "success");
+  };
 }
+
+// Global Action
+document.addEventListener("click", function (e) {
+  const actElement = e.target.closest("[data-act]");
+  let a;
+  if (actElement) {
+    a = actElement.dataset.act;
+  }
+  if (a === "new") {
+    createW();
+  }
+  if (a === "newa") {
+    createAutomation();
+  }
+});
+
+$("#ef select[name='cat']").addEventListener("change", function () {
+  const recipient = $('[name="recipient"]', $("#ef"));
+
+  if (select.value === "Transfer") {
+    recipient.hidden = false;
+  } else {
+    recipient.hidden = true;
+  }
+});
+
+$("#th").onclick = async function () {
+  const b = $("#th");
+  if (theme === "dark") {
+    theme = "light";
+    document.documentElement.dataset.theme = theme;
+    icon(b, "moon");
+    $("span:not(.ic)", b).textContent = "Dark mode";
+  } else {
+    theme = "dark";
+    document.documentElement.dataset.theme = theme;
+    icon(b, "sun");
+    $("span:not(.ic)", b).textContent = "Light mode";
+  }
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    console.error("User not authenticated:", authError);
+    showToast("User not authenticated. Please log in.", "error");
+    location.href = "landing.html";
+    return;
+  }
+
+  localStorage.setItem("theme", theme);
+
+  const { error } = await supabase
+    .from("users")
+    .update({ theme: theme })
+    .eq("user_id", user.id);
+
+  if (error) {
+    console.error("Failed to update theme:", error);
+    showToast("Failed to update theme. Please try again.", "error");
+    return;
+  }
+
+  showToast("Theme updated successfully.", "success");
+};

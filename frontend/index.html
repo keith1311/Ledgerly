@@ -60,19 +60,19 @@
         <div class="sp"></div>
 
         <div class="prof">
-          <span class="av" id="profile-avatar">AT</span>
+          <span class="av" id="profile-avatar">LG</span>
           <div>
-            <div id="profile-name">Alex Tan</div>
-            <small class="mu" id="profile-wallets">x wallets</small>
+            <div id="profile-name">Ledgerly</div>
+            <small class="mu" id="profile-cur">MYR</small>
           </div>
         </div>
       </aside>
 
       <!-- ============ MAIN: one <section class="view"> is visible at a time.
        While data loads, <main> has .loading and every [data-bind] shows as a skeleton block. ============ -->
-      <main id="main" class="fit">
+      <main id="main" class="fit loading" aria-busy="true">
         <!-- ---------- HOME ---------- -->
-        <section class="view" id="v-home">
+        <section class="view" id="v-home" hidden>
           <header class="top">
             <div>
               <h1>Overview</h1>
@@ -148,7 +148,11 @@
                 Change display currency
                 <div class="mu">Totals are converted to Malaysian ringgit.</div>
               </div>
-              <span class="chip">MYR</span>
+              <select data-bind="currency" style="width: 10%">
+                <option value="MYR">MYR</option>
+                <option value="USD">USD</option>
+                <option value="SGD">SGD</option>
+              </select>
             </div>
             <div class="tg">
               <div>
@@ -164,31 +168,18 @@
             </div>
             <div class="tg">
               <div>
-                Adjust Sorted Data
-                <div class="mu">
-                  Choose how your records are sorted in the table view.
-                </div>
-              </div>
-              <button class="btn" id="tableData">Date</button>
-            </div>
-            <div class="tg">
-              <div>
-                Adjust Sorting Preferences
-                <div class="mu">
-                  Toggle between sorting data in ascending or descending order
-                  for your records.
-                </div>
-              </div>
-              <button class="btn" id="tableOrder">Descending</button>
-            </div>
-            <div class="tg">
-              <div>
                 Limit Records Displayed
                 <div class="mu">
                   Set a maximum number of records to display at once.
                 </div>
               </div>
-              <span class="chip">100</span>
+              <input
+                type="number"
+                min="1"
+                max="1000"
+                data-bind="limit"
+                style="width: 10%; text-align: center"
+              />
             </div>
             <div class="tg" style="border: none">
               <div>
@@ -198,7 +189,12 @@
                   displays data.
                 </div>
               </div>
-              <span class="chip">Monthly</span>
+              <select data-bind="period" style="width: 15%">
+                <option value="1">Daily</option>
+                <option value="7">Weekly</option>
+                <option value="30">Monthly</option>
+                <option value="365">Yearly</option>
+              </select>
             </div>
           </div>
         </section>
@@ -207,7 +203,7 @@
           <header class="top">
             <div>
               <h1>Automations</h1>
-              <span class="mu" data-bind="active">x active automations</span>
+              <span class="mu" data-bind="active">0 active automations</span>
             </div>
             <button class="btn pri" data-act="newa">
               <span class="ic"><i class="fa-solid fa-plus"></i></span>Create
@@ -266,8 +262,8 @@
         <label
           >Colour
           <div class="color-field">
-            <input type="text" id="ccolorHex" value="#254725" />
-            <input type="color" id="ccolorPicker" value="#254725" /></div
+            <input type="text" id="ccolorHex" />
+            <input type="color" id="ccolorPicker" /></div
         ></label>
         <label
           >Currency<select name="cur">
@@ -277,17 +273,24 @@
           </select></label
         >
         <label id="ob"
-          >Opening balance<input name="bal" type="number" placeholder="0.00"
+          >Opening balance<input
+            name="bal"
+            type="number"
+            step="0.01"
+            placeholder="0.00"
         /></label>
         <div class="ac">
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('cwf').reset()"
+            onclick="
+              document.getElementById('cwf').reset();
+              document.getElementById('cdlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Create wallet</button>
+          ><button class="btn pri" type="submit">Create wallet</button>
         </div>
       </form>
     </dialog>
@@ -314,12 +317,15 @@
         <div class="ac">
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('ewf').reset()"
+            onclick="
+              document.getElementById('ewf').reset();
+              document.getElementById('edlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Save wallet</button>
+          ><button class="btn pri" type="submit">Save wallet</button>
         </div>
       </form>
     </dialog>
@@ -334,10 +340,16 @@
           will also be deleted.
         </p>
         <div class="ac">
-          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="document.getElementById('dldlg').close()"
+          >
+            Cancel</button
           ><button
             class="btn pri"
-            value="ok"
+            type="submit"
             style="background-color: #d0463e; border: none"
           >
             Delete wallet
@@ -358,7 +370,9 @@
             <option value="">Select category</option>
           </select></label
         >
-        <label>Amount<input name="amount" type="number" required /></label>
+        <label
+          >Amount<input name="amount" type="number" required step="0.01"
+        /></label>
         <div class="ac">
           <button
             class="btn pri"
@@ -370,12 +384,15 @@
           </button>
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('etf').reset()"
+            onclick="
+              document.getElementById('etf').reset();
+              document.getElementById('etdlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Save Transaction</button>
+          ><button class="btn pri" type="submit">Save Transaction</button>
         </div>
       </form>
     </dialog>
@@ -390,10 +407,20 @@
           deleted.
         </p>
         <div class="ac">
-          <button class="btn" value="cancel" formnovalidate>Cancel</button
-          ><button
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="
+              document.getElementById('drf').reset();
+              document.getElementById('drdlg').close();
+            "
+          >
+            Cancel
+          </button>
+          <button
             class="btn pri"
-            value="ok"
+            type="submit"
             style="background-color: #d0463e; border: none"
           >
             Delete Transaction
@@ -412,10 +439,20 @@
           wallets involved in the transfer.
         </p>
         <div class="ac">
-          <button class="btn" value="cancel" formnovalidate>Cancel</button
-          ><button
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="
+              document.getElementById('dtf').reset();
+              document.getElementById('dtdlg').close();
+            "
+          >
+            Cancel
+          </button>
+          <button
             class="btn pri"
-            value="ok"
+            type="submit"
             style="background-color: #d0463e; border: none"
           >
             Delete Transfer
@@ -463,15 +500,20 @@
               style="width: 40%"
             />
             <select name="interval-unit">
-              <option value="day">Day(s)</option>
-              <option value="week">Week(s)</option>
-              <option value="month">Month(s)</option>
-              <option value="year">Year(s)</option>
+              <option value="Daily">Day(s)</option>
+              <option value="Weekly">Week(s)</option>
+              <option value="Monthly">Month(s)</option>
+              <option value="Yearly">Year(s)</option>
             </select>
           </div>
         </label>
         <label
-          >Amount<input name="amount" type="number" required placeholder="0.00"
+          >Amount<input
+            name="amount"
+            type="number"
+            required
+            placeholder="0.00"
+            step="0.01"
         /></label>
         <div class="ac">
           <button
@@ -484,12 +526,15 @@
           </button>
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('etf').reset()"
+            onclick="
+              document.getElementById('cf').reset();
+              document.getElementById('cadlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Create</button>
+          ><button class="btn pri" type="submit">Create</button>
         </div>
       </form>
     </dialog>
@@ -533,10 +578,10 @@
               style="width: 40%"
             />
             <select name="interval-unit">
-              <option value="day">Day(s)</option>
-              <option value="week">Week(s)</option>
-              <option value="month">Month(s)</option>
-              <option value="year">Year(s)</option>
+              <option value="Daily">Day(s)</option>
+              <option value="Weekly">Week(s)</option>
+              <option value="Monthly">Month(s)</option>
+              <option value="Yearly">Year(s)</option>
             </select>
           </div>
         </label>
@@ -554,12 +599,15 @@
           </button>
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('ef').reset()"
+            onclick="
+              document.getElementById('ef').reset();
+              document.getElementById('eadlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Save</button>
+          ><button class="btn pri" type="submit">Save</button>
         </div>
       </form>
     </dialog>
@@ -621,9 +669,24 @@
       </div>
     </template>
 
+    <template id="t-wallet-empty">
+      <div class="card w wallet-empty" role="status">
+        <div class="row">
+          <span class="wi" style="background: #0e8a5822; color: #0e8a58"
+            ><span class="ic"><i class="fa-solid fa-wallet"></i></span
+          ></span>
+        </div>
+        <div class="wn">No wallets yet</div>
+        <div class="mu">Create a wallet to get started.</div>
+      </div>
+    </template>
+
     <!-- spending donut card -->
     <template id="t-donut">
-      <div class="sh">
+      <div
+        class="sh"
+        style="display: flex; flex-direction: column; align-items: flex-start"
+      >
         <div>
           <h2>Spending</h2>
           <span class="mu" data-bind="period">Last 30 days</span>
@@ -643,7 +706,10 @@
         </div>
         <div class="lgw">
           <div class="lg"></div>
-          <span class="mu" data-nodata hidden>No spending in this period.</span>
+          <span class="mu" data-nodata hidden style="text-align: center"
+            >No spending in this period. Create a new transaction to see it
+            here.</span
+          >
         </div>
       </div>
     </template>
@@ -675,14 +741,14 @@
         <select data-f="w" aria-label="Wallet">
           <option value="">All wallets</option>
         </select>
-        <select data-f="t" aria-label="Type">
-          <option value="">All types</option>
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
-          <option value="transfer">Transfer</option>
-        </select>
         <select data-f="c" aria-label="Category">
           <option value="">All categories</option>
+        </select>
+        <select data-f="t" aria-label="Type">
+          <option value="">All types</option>
+          <option value="Income">Income</option>
+          <option value="Expense">Expense</option>
+          <option value="Transfer">Transfer</option>
         </select>
         <input type="date" data-f="from" aria-label="From date" />
         <input type="date" data-f="to" aria-label="To date" />
@@ -760,23 +826,27 @@
         <td><span class="mu" data-bind="interval">Interval</span></td>
         <td class="n"><span data-bind="amt">RM 0.00</span></td>
         <td style="text-align: center">
-          <button
-            style="font-size: large"
-            data-bind="status"
-            onclick="console.log('hi')"
-          >
-            Active
-          </button>
+          <button style="font-size: large" data-bind="status">Active</button>
         </td>
       </tr>
     </template>
 
     <!-- empty state row -->
     <template id="t-empty">
-      <tr>
+      <tr class="empty-row">
         <td colspan="6" class="emp">
-          <b>No records match these filters</b>Try a different search or
-          <button class="g" data-act="clear">clear all filters</button>.
+          <b>No records match these filters</b>Try a different search or start
+          tracking your finances by creating a new transaction!
+        </td>
+      </tr>
+    </template>
+
+    <!-- empty state automation -->
+    <template id="t-empty-automation">
+      <tr class="empty-row">
+        <td colspan="8" class="emp">
+          <b>No existing automations</b>Start automating your finances by
+          creating a new automation!
         </td>
       </tr>
     </template>

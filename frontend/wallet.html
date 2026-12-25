@@ -35,8 +35,10 @@
       <!-- ============ SIDEBAR (bottom tab bar on mobile) ============ -->
       <aside>
         <div class="logo">
-          <img class="lgo" src="\uploads\ledgerly_icon.png" alt="Ledgerly" />
-          <span>Ledgerly</span>
+          <div class="logo-link" id="logo">
+            <img class="lgo" src="/uploads/ledgerly_icon.png" alt="Ledgerly" />
+            <span>Ledgerly</span>
+          </div>
         </div>
         <a class="nav" href="index.html#home" data-n="home"
           ><span class="ic"><i class="fa-solid fa-house"></i></span
@@ -57,10 +59,10 @@
         <div class="sp"></div>
 
         <div class="prof">
-          <span class="av" id="profile-avatar">AT</span>
+          <span class="av" id="profile-avatar">LG</span>
           <div>
-            <div id="profile-name">Alex Tan</div>
-            <small class="mu" id="profile-wallets">x wallets</small>
+            <div id="profile-name">Ledgerly</div>
+            <small class="mu" id="profile-cur">MYR</small>
           </div>
         </div>
       </aside>
@@ -70,10 +72,12 @@
       <main id="main" class="fit">
         <!-- ---------- SINGLE WALLET ---------- -->
         <section class="view" id="v-wallet">
-          <a class="crumb" href="index.html#home" id="back"
-            ><span class="ic"><i class="fa-solid fa-arrow-left"></i></span
-            >Wallets</a
-          >
+          <a class="crumb" href="index.html#home" id="back">
+            <span class="ic">
+              <i class="fa-solid fa-arrow-left"></i>
+            </span>
+            <span>Wallets</span>
+          </a>
           <header class="top">
             <div class="hd">
               <span class="wi"
@@ -104,7 +108,7 @@
           </header>
           <div class="wg">
             <div class="card stats">
-              <div>
+              <div id="wallet-balance">
                 <span class="mu">Balance</span
                 ><b><span data-bind="wbal">RM 0,000.00</span></b>
               </div>
@@ -148,12 +152,15 @@
         <div class="ac">
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('ewf').reset()"
+            onclick="
+              document.getElementById('ewf').reset();
+              document.getElementById('edlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Save wallet</button>
+          ><button class="btn pri" type="submit">Save wallet</button>
         </div>
       </form>
     </dialog>
@@ -171,17 +178,25 @@
             placeholder="e.g. Toll"
         /></label>
         <label
-          >Amount<input name="amount" type="number" required placeholder="0.00"
+          >Amount<input
+            name="amount"
+            type="number"
+            step="0.01"
+            required
+            placeholder="0.00"
         /></label>
         <div class="ac">
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('cif').reset()"
+            onclick="
+              document.getElementById('cif').reset();
+              document.getElementById('cidlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Add Income</button>
+          ><button class="btn pri" type="submit">Add Income</button>
         </div>
       </form>
     </dialog>
@@ -203,17 +218,25 @@
           <select name="cat" required></select
         ></label>
         <label
-          >Amount<input name="amount" type="number" required placeholder="0.00"
+          >Amount<input
+            name="amount"
+            type="number"
+            step="0.01"
+            required
+            placeholder="0.00"
         /></label>
         <div class="ac">
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('ctf').reset()"
+            onclick="
+              document.getElementById('ctf').reset();
+              document.getElementById('ctdlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Create Transaction</button>
+          ><button class="btn pri" type="submit">Create Transaction</button>
         </div>
       </form>
     </dialog>
@@ -230,16 +253,17 @@
             required
             autofocus
             placeholder="0.00"
+            step="0.01"
         /></label>
         <div class="ac">
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('ttf').reset()"
+            onclick="document.getElementById('tdlg').close()"
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Transfer Money</button>
+          ><button class="btn pri" type="submit">Transfer Money</button>
         </div>
       </form>
     </dialog>
@@ -252,11 +276,11 @@
         <label>Description<input name="des" required autofocus /></label>
         <label
           >Category
-          <select name="cat" required>
-            <option value="">Select category</option>
-          </select></label
-        >
-        <label>Amount<input name="amount" type="number" required /></label>
+          <select name="cat" required></select
+        ></label>
+        <label
+          >Amount<input name="amount" type="number" step="0.01" required
+        /></label>
         <div class="ac">
           <button
             class="btn pri"
@@ -268,12 +292,15 @@
           </button>
           <button
             class="btn"
-            value="cancel"
+            type="button"
             formnovalidate
-            onclick="document.getElementById('etf').reset()"
+            onclick="
+              document.getElementById('etf').reset();
+              document.getElementById('etdlg').close();
+            "
           >
             Cancel</button
-          ><button class="btn pri" value="ok">Save Transaction</button>
+          ><button class="btn pri" type="submit">Save Transaction</button>
         </div>
       </form>
     </dialog>
@@ -288,10 +315,19 @@
           will also be deleted.
         </p>
         <div class="ac">
-          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="
+              document.getElementById('drf').reset();
+              document.getElementById('drdlg').close();
+            "
+          >
+            Cancel</button
           ><button
             class="btn pri"
-            value="ok"
+            type="submit"
             style="background-color: #d0463e; border: none"
           >
             Delete Transaction
@@ -310,10 +346,16 @@
           will also be deleted.
         </p>
         <div class="ac">
-          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="document.getElementById('dtdlg').close()"
+          >
+            Cancel</button
           ><button
             class="btn pri"
-            value="ok"
+            type="submit"
             style="background-color: #d0463e; border: none"
           >
             Delete Transfer
@@ -326,6 +368,11 @@
     <div id="toast" class="toast">
       <i class="fa-solid fa-circle-exclamation"></i>
       <span id="toast-message">Something went wrong.</span>
+    </div>
+
+    <div class="menu" id="menu" hidden></div>
+    <div class="tip" id="tip" hidden>
+      <b id="tn"></b><br /><span id="tv"></span>
     </div>
 
     <!-- ============ TEMPLATES (cloned by JS and filled with data) ============ -->
@@ -351,7 +398,10 @@
         </div>
         <div class="lgw">
           <div class="lg"></div>
-          <span class="mu" data-nodata hidden>No spending in this period.</span>
+          <span class="mu" data-nodata hidden style="text-align: center"
+            >No spending in this period. Create a new transaction to see it
+            here.</span
+          >
         </div>
       </div>
     </template>
@@ -380,16 +430,14 @@
             aria-label="Search description"
           />
         </div>
-        <select data-f="w" aria-label="Wallet">
-          <option value="">All wallets</option>
-        </select>
         <select data-f="c" aria-label="Category">
           <option value="">All categories</option>
         </select>
         <select data-f="t" aria-label="Type">
           <option value="">All types</option>
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
+          <option value="Income">Income</option>
+          <option value="Expense">Expense</option>
+          <option value="Transfer">Transfer</option>
         </select>
         <input type="date" data-f="from" aria-label="From date" />
         <input type="date" data-f="to" aria-label="To date" />
@@ -443,10 +491,10 @@
 
     <!-- empty state row -->
     <template id="t-empty">
-      <tr>
+      <tr class="empty-row">
         <td colspan="6" class="emp">
-          <b>No records match these filters</b>Try a different search or
-          <button class="g" data-act="clear">clear all filters</button>.
+          <b>No records match these filters</b>Try a different search or start
+          tracking your finances by creating a new transaction!
         </td>
       </tr>
     </template>
