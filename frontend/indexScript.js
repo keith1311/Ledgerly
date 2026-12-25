@@ -228,6 +228,7 @@ async function loadPage() {
   $("#v-settings").hidden = page !== "settings";
   $("#v-automations").hidden = page !== "automations";
 
+  startLoading($("#profile"));
   if (page === "home") {
     startLoading();
     renderWallets($("#home-wallets"), walletData);
@@ -257,6 +258,7 @@ async function loadPage() {
 
     render();
   } finally {
+    stopLoading($("#profile"));
     if (page === "home") {
       stopLoading();
     } else if (page === "wallets") {
@@ -581,6 +583,7 @@ async function fetchUserData() {
   records = userdata.limit || 100;
 
   return {
+    id: user.id,
     name: user.user_metadata?.display_name,
     profile_picture: userdata.profile_picture,
     currency: userdata.currency,
@@ -653,7 +656,7 @@ function renderHeader(headerData) {
       day: "numeric",
       month: "long",
     }),
-    balance: fmt(headerData.current_total, "MYR"),
+    balance: fmt(headerData.current_total, userData.currency),
     chg: changeText,
   });
 }
@@ -1587,6 +1590,10 @@ function renderSettings() {
     icon(b, "moon");
     $("span:not(.ic)", b).textContent = "Dark Mode";
   }
+
+  $("[data-bind='currency']").value = userData.currency;
+  $("[data-bind='limit']").value = records;
+  $("[data-bind='period']").value = P;
 }
 
 /* ---- Project Features ---- */
@@ -2531,24 +2538,12 @@ $("#th").onclick = async function () {
     $("span:not(.ic)", b).textContent = "Light mode";
   }
 
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    console.error("User not authenticated:", authError);
-    showToast("User not authenticated. Please log in.", "error");
-    location.href = "landing.html";
-    return;
-  }
-
   localStorage.setItem("theme", theme);
 
   const { error } = await supabase
     .from("users")
     .update({ theme: theme })
-    .eq("user_id", user.id);
+    .eq("user_id", userData.id);
 
   if (error) {
     console.error("Failed to update theme:", error);
@@ -2558,3 +2553,89 @@ $("#th").onclick = async function () {
 
   showToast("Theme updated successfully.", "success");
 };
+
+$("[data-bind='currency']").addEventListener("change", async (e) => {
+  const currency = e.target.value;
+
+  const { error } = await supabase
+    .from("users")
+    .update({ currency })
+    .eq("user_id", userData.id);
+
+  if (error) {
+    console.error("Failed to update currency:", error);
+    showToast("Failed to update currency.", "error");
+    return;
+  }
+
+  userData = await fetchUserData();
+  rates = await fetchAllRates();
+  headerData = await fetchHeaderData();
+  clearDonutCache();
+  donutData = await cacheDonut();
+  renderProfile(userData);
+  showToast("Currency updated successfully.", "success");
+});
+
+$("[data-bind='period']").addEventListener("change", async (e) => {
+  const period = e.target.value;
+
+  const { error } = await supabase
+    .from("users")
+    .update({ period: period })
+    .eq("user_id", userData.id);
+
+  if (error) {
+    console.error("Failed to update period:", error);
+    showToast("Failed to update period.", "error");
+    return;
+  }
+
+  userData = await fetchUserData();
+  clearDonutCache();
+  donutData = await cacheDonut();
+  showToast("Period updated successfully.", "success");
+});
+
+let limitTimeout;
+
+const limitInput = $("[data-bind='limit']");
+
+async function saveLimit() {
+  const limit = parseInt(limitInput.value);
+
+  if (isNaN(limit) || limit <= 0 || limit > 1000) {
+    showToast("Please enter a valid limit between 1 and 1000.", "error");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("users")
+    .update({ limit })
+    .eq("user_id", userData.id);
+
+  if (error) {
+    console.error("Failed to update limit:", error);
+    showToast("Failed to update limit.", "error");
+    return;
+  }
+
+  userData = await fetchUserData();
+  clearDonutCache();
+  transactionData = await fetchTransactions();
+
+  showToast("Limit updated successfully.", "success");
+}
+
+limitInput.addEventListener("input", () => {
+  clearTimeout(limitTimeout);
+
+  limitTimeout = setTimeout(saveLimit, 700);
+});
+
+limitInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    clearTimeout(limitTimeout);
+    saveLimit();
+  }
+});

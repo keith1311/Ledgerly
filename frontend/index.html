@@ -59,7 +59,7 @@
         >
         <div class="sp"></div>
 
-        <div class="prof">
+        <div class="prof" id="profile">
           <span class="av" id="profile-avatar">LG</span>
           <div>
             <div id="profile-name">Ledgerly</div>
@@ -148,7 +148,10 @@
                 Change display currency
                 <div class="mu">Totals are converted to Malaysian ringgit.</div>
               </div>
-              <select data-bind="currency" style="width: 10%">
+              <select
+                data-bind="currency"
+                style="width: 10%; flex-wrap: wrap; min-width: 68px"
+              >
                 <option value="MYR">MYR</option>
                 <option value="USD">USD</option>
                 <option value="SGD">SGD</option>
@@ -178,7 +181,12 @@
                 min="1"
                 max="1000"
                 data-bind="limit"
-                style="width: 10%; text-align: center"
+                style="
+                  width: 8%;
+                  text-align: center;
+                  flex-wrap: wrap;
+                  min-width: 60px;
+                "
               />
             </div>
             <div class="tg" style="border: none">
@@ -189,7 +197,10 @@
                   displays data.
                 </div>
               </div>
-              <select data-bind="period" style="width: 15%">
+              <select
+                data-bind="period"
+                style="width: 15%; flex-wrap: wrap; min-width: 94px"
+              >
                 <option value="1">Daily</option>
                 <option value="7">Weekly</option>
                 <option value="30">Monthly</option>
