@@ -897,6 +897,7 @@ dialog[open]::backdrop {
   }
   .app .nav {
     flex-direction: column;
+    width: 25%;
     gap: 2px;
     font-size: 11px;
     padding: 6px 12px;
@@ -968,22 +969,20 @@ dialog[open]::backdrop {
     min-width: 0;
   }
   th:nth-child(1) {
-    width: 15%;
+    width: 26%;
   }
   th:nth-child(2) {
-    width: 28%;
-  }
-  th:nth-child(3) {
-    width: 18%;
-  }
-  th:nth-child(5) {
-    width: 22%;
+    width: 44%;
   }
   th:nth-child(6) {
-    width: 17%;
+    width: 30%;
   }
+  th:nth-child(3),
+  td:nth-child(3),
   th:nth-child(4),
-  td:nth-child(4) {
+  td:nth-child(4),
+  td:nth-child(5),
+  th:nth-child(5) {
     display: none;
   }
   td {
@@ -995,6 +994,13 @@ dialog[open]::backdrop {
   }
   .mw {
     display: block;
+  }
+
+  #all-automations th:nth-child(6),
+  #all-automations td:nth-child(6),
+  #all-automations th:nth-child(3),
+  #all-automations td:nth-child(3) {
+    display: none;
   }
 }
 @media (min-width: 1100px) {

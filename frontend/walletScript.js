@@ -1243,7 +1243,6 @@ function createIncome() {
     clearDonutCache();
     transactionData = await fetchTransactionData();
     donutData = await cacheDonut();
-    console.log("donutData:", donutData);
     walletData = await fetchWalletData();
     renderWallet($("#v-wallet"), walletData);
     renderTransactions($("tbody"), transactionData);
@@ -1578,13 +1577,10 @@ function deleteTransaction(transactionId, type = "Transaction") {
 
   $("#dtf").onsubmit = async function (e) {
     e.preventDefault();
-
-    console.log("Deleting transfer with ID:", tData.transfer_group_id);
     const { error } = await supabase.rpc("delete_transfer", {
       p_transfer_id: tData.transfer_group_id,
     });
 
-    console.log("Delete transfer result:", { error });
     if (error) {
       showToast("Failed to delete transfer.", "error");
       return;

@@ -799,9 +799,7 @@
         <td class="mu">
           <div style="display: flex; align-items: flex-start">
             <span data-bind="wallet">Wallet name</span>
-            <small class="mw mu" id="wallet2" style="display: block"
-              >Wallet</small
-            >
+            <small data-bind="recipient">Recipient</small>
           </div>
         </td>
         <td>
@@ -819,14 +817,17 @@
         <td><span data-bind="date">1 Jan 2026</span></td>
         <td>
           <span data-bind="desc">Description placeholder</span>
+
+          <div style="display: flex; align-items: flex-start; flex-wrap: wrap">
+            <small class="mw mu" id="asWallet">Wallet name</small>
+            <small class="mw mu" id="asRecipient">Recipient</small>
+          </div>
         </td>
         <td><span class="dot"></span><span data-bind="cat">Category</span></td>
         <td class="mu">
           <div style="display: flex; align-items: flex-start">
             <span data-bind="wallet">Wallet name</span>
-            <small class="mw mu" id="wallet2" style="display: block"
-              >Wallet</small
-            >
+            <small data-bind="recipient">Recipient</small>
           </div>
         </td>
         <td>
@@ -835,7 +836,9 @@
           >
         </td>
         <td><span class="mu" data-bind="interval">Interval</span></td>
-        <td class="n"><span data-bind="amt">RM 0.00</span></td>
+        <td class="n">
+          <span data-bind="amt">RM 0.00</span>
+        </td>
         <td style="text-align: center">
           <button style="font-size: large" data-bind="status">Active</button>
         </td>

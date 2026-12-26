@@ -969,6 +969,7 @@ function renderTransactions(host, tx) {
 
   for (const t of data) {
     const r = tplf("t-row");
+
     const inc = t.category === "Income";
     const transfer =
       t.category === "Transfer In" || t.category === "Transfer Out";
@@ -998,7 +999,7 @@ function renderTransactions(host, tx) {
       alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-left"></i> ${t.alternate_wallet}`;
     }
 
-    $("#wallet2", r).innerHTML = alternateWallet;
+    $("[data-bind='recipient']", r).innerHTML = alternateWallet;
 
     bind(r, {
       id: t.id,
@@ -1011,9 +1012,9 @@ function renderTransactions(host, tx) {
       amt: sign + " " + fmt(t.amount, "MYR"),
     });
 
-    $("td.n", r).classList.toggle("g", inc);
-    $("td.n", r).classList.toggle("r", exp);
-    $("td.n", r).classList.toggle("y", transfer);
+    $(".n", r).classList.toggle("g", inc);
+    $(".n", r).classList.toggle("r", exp);
+    $(".n", r).classList.toggle("y", transfer);
 
     $(".dot", r).style.background = CAT[t.category];
 
@@ -1494,7 +1495,8 @@ function renderAutomations(host, automationData) {
       }
       recipientWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${name}`;
     }
-    $("#wallet2", r).innerHTML = recipientWallet;
+    $("[data-bind='recipient']", r).innerHTML = recipientWallet;
+    $("#asRecipient", r).innerHTML = recipientWallet;
 
     let statusIcon = "";
     if (t.status === "Paused") {
@@ -1507,10 +1509,12 @@ function renderAutomations(host, automationData) {
 
     for (const wallet of walletData) {
       if (wallet.id === t.wallet_from) {
-        $("[data-bind='wallet']", r).textContent = wallet.name;
+        $("[data-bind='wallet']", r).innerHTML = wallet.name;
+        $("#asWallet", r).innerHTML = wallet.name;
         break;
       }
     }
+
     bind(r, {
       id: t.id,
       date: fd(t.scheduled_date),
