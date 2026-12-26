@@ -991,21 +991,34 @@ function renderTransactions(host, tx) {
     }
 
     let alternateWallet;
-    if (t.alternate_wallet === "" || t.alternate_wallet === null) {
-      alternateWallet = "";
-    } else if (t.category === "Transfer Out") {
-      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${t.alternate_wallet}`;
-    } else if (t.category === "Transfer In") {
-      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-left"></i> ${t.alternate_wallet}`;
-    }
+    if (t.alternate_wallet) {
+      for (const wallet of walletData) {
+        if (wallet.id === t.alternate_wallet) {
+          alternateWallet = wallet.name;
 
-    $("[data-bind='recipient']", r).innerHTML = alternateWallet;
+          break;
+        }
+      }
+    }
+    let finalAlternateWallet;
+    let desc;
+    if (t.alternate_wallet === "" || t.alternate_wallet === null) {
+      finalAlternateWallet = "";
+      desc = t.description;
+    } else if (t.category === "Transfer Out") {
+      finalAlternateWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${alternateWallet}`;
+      desc = "Transfer to " + alternateWallet;
+    } else if (t.category === "Transfer In") {
+      finalAlternateWallet = `&nbsp;<i class="fa-solid fa-arrow-left"></i> ${alternateWallet}`;
+      desc = "Transfer from " + alternateWallet;
+    }
+    $("[data-bind='recipient']", r).innerHTML = finalAlternateWallet;
+    $("[data-bind='desc']", r).innerHTML = desc;
 
     bind(r, {
       id: t.id,
       tid: t.transaction_id,
       date: fd(t.date),
-      desc: t.description,
       cat: t.category,
       wallet: t.wallets.name,
       type: typeText,
@@ -1782,9 +1795,13 @@ function editW(walletId) {
     $("#edlg").close();
     if (location.hash === "#home") {
       startLoading($("#home-wallets"));
+      startLoading($("#home-records"));
+      transactionData = await fetchTransactions();
       walletData = await fetchWallet();
+      renderTransactions($("tbody"), transactionData);
       renderWallets($("#home-wallets"), walletData);
       stopLoading($("#home-wallets"));
+      stopLoading($("#home-records"));
     } else if (location.hash === "#wallets") {
       startLoading();
       walletData = await fetchWallet();
