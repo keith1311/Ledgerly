@@ -868,6 +868,13 @@ dialog[open]::backdrop {
   color: #22c55e;
 }
 
+.settings-layout {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+}
+
+/* Mobile */
 @media (max-width: 1099px) {
   .app {
     grid-template-columns: 1fr;
@@ -943,8 +950,13 @@ dialog[open]::backdrop {
     max-height: none;
   }
 
-  #settings-card {
+  #settings-card,
+  #profile-card {
     width: 100%;
+  }
+
+  #profile-card .prof {
+    display: flex;
   }
   .fl > * {
     flex: 1 1 calc(50% - 8px);
@@ -977,8 +989,6 @@ dialog[open]::backdrop {
   th:nth-child(6) {
     width: 30%;
   }
-  th:nth-child(3),
-  td:nth-child(3),
   th:nth-child(4),
   td:nth-child(4),
   td:nth-child(5),
@@ -996,17 +1006,47 @@ dialog[open]::backdrop {
     display: block;
   }
 
+  #all-automations th:nth-child(1) {
+    width: 24% !important;
+  }
+
+  #all-automations th:nth-child(2) {
+    width: 30% !important;
+  }
+
+  #all-automations th:nth-child(7) {
+    width: 30% !important;
+  }
+
+  #all-automations th:nth-child(8) {
+    width: 16% !important;
+  }
+
   #all-automations th:nth-child(6),
-  #all-automations td:nth-child(6),
-  #all-automations th:nth-child(3),
-  #all-automations td:nth-child(3) {
+  #all-automations td:nth-child(6) {
+    display: none;
+  }
+
+  .settings-layout {
+    max-height: none;
+    flex-direction: column;
+  }
+}
+
+/* Ipad */
+@media (max-width: 660px) {
+  th:nth-child(3),
+  td:nth-child(3),
+  th:nth-child(4),
+  td:nth-child(4),
+  td:nth-child(5),
+  th:nth-child(5) {
     display: none;
   }
 }
+
+/* Desktop */
 @media (min-width: 1100px) {
-  /* desktop = one screen. Everything scales with the window: font size, paddings, the donut and the table's minimum height
-   are clamp()-based on viewport height/width, so cards and text shrink on laptops and grow on big monitors with no gaps.
-   The records card takes all remaining height and its table scrolls inside it. */
   :root {
     --fs: clamp(11.34px, min(1.51vh, 0.97vw), 15.12px);
     --pad: clamp(8.64px, 1.62vh, 17.28px);
@@ -1381,7 +1421,11 @@ dialog[open]::backdrop {
   }
 
   #settings-card {
-    max-width: 54%;
+    width: 50%;
+  }
+
+  #profile-card {
+    width: 35%;
   }
 }
 @media (max-width: 380px) {

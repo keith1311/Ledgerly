@@ -198,15 +198,6 @@ function reload() {
   $("#logo").onclick = function () {
     location.reload();
   };
-
-  document.querySelectorAll(".nav").forEach((nav) => {
-    nav.addEventListener("click", function (e) {
-      if (this.classList.contains("on")) {
-        e.preventDefault();
-        location.reload();
-      }
-    });
-  });
 }
 
 async function updateLastUsed() {

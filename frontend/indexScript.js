@@ -9,6 +9,7 @@ let sortDirection = "desc";
 let sortAutomationKey = "date";
 let sortAutomationDirection = "asc";
 const TODAY = new Date();
+let countdownInterval;
 let headerData;
 let userData;
 let walletData = [
@@ -484,6 +485,49 @@ function showToast(message, type = "error") {
   }
 }
 
+// Countdown Timer
+function startCountdown() {
+  const button = $("#resendCode");
+
+  clearInterval(countdownInterval);
+
+  // Get saved expiry time, or create a new 60-second countdown
+  let expiry = Number(sessionStorage.getItem("resendExpiry"));
+
+  if (!expiry || expiry <= Date.now()) {
+    expiry = Date.now() + 60000;
+    sessionStorage.setItem("resendExpiry", expiry);
+  }
+
+  function updateCountdown() {
+    const remaining = Math.ceil((expiry - Date.now()) / 1000);
+
+    if (remaining <= 0) {
+      clearInterval(countdownInterval);
+      button.disabled = false;
+      button.textContent = "Resend";
+      sessionStorage.removeItem("resendExpiry");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = `Resend (${remaining}s)`;
+  }
+
+  updateCountdown();
+  countdownInterval = setInterval(updateCountdown, 1000);
+}
+
+// Open Verification Modal
+function verify(email, type) {
+  sessionStorage.setItem("vAttempt", 0);
+
+  $("#vdlg").dataset.type = type;
+  $("#vdlg").dataset.email = email;
+  $("#vdlg").showModal();
+  startCountdown();
+}
+
 // Start loading for any container (whole section, card, or main view)
 function startLoading(container = main) {
   if (container) {
@@ -585,6 +629,7 @@ async function fetchUserData() {
   return {
     id: user.id,
     name: user.user_metadata?.display_name,
+    email: user.email,
     profile_picture: userdata.profile_picture,
     currency: userdata.currency,
   };
@@ -1013,6 +1058,8 @@ function renderTransactions(host, tx) {
       desc = "Transfer from " + alternateWallet;
     }
     $("[data-bind='recipient']", r).innerHTML = finalAlternateWallet;
+    $("#asRecipient", r).innerHTML = finalAlternateWallet;
+    $("#asWallet", r).innerHTML = t.wallets.name;
     $("[data-bind='desc']", r).innerHTML = desc;
 
     bind(r, {
@@ -1419,7 +1466,8 @@ async function fetchAutomations() {
   const { data: automations, error } = await supabase
     .from("automation")
     .select("*")
-    .order("scheduled_date", { ascending: true });
+    .order("scheduled_date", { ascending: true })
+    .order("id", { ascending: false });
   if (error) {
     console.error("Error fetching automations:", error);
     return;
@@ -1560,13 +1608,17 @@ function renderAutomations(host, automationData) {
     };
 
     // Add click event for status toggle
-    $("[data-bind='status']", r).onclick = function (e) {
+    $("[data-bind='status']", r).onclick = async function (e) {
       e.stopPropagation();
       let newStatus;
       for (const automation of automationData.automations) {
         if (automation.id === t.id) {
           newStatus = automation.status === "Active" ? "Paused" : "Active";
           automation.status = newStatus;
+          const { error } = await supabase
+            .from("automation")
+            .update({ status: newStatus })
+            .eq("id", automation.id);
           showToast(
             `"${automation.description}" automation ${newStatus === "Active" ? "resumed" : "paused"}.`,
             "success",
@@ -1611,6 +1663,17 @@ function renderSettings() {
   $("[data-bind='currency']").value = userData.currency;
   $("[data-bind='limit']").value = records;
   $("[data-bind='period']").value = P;
+
+  const nameParts = userData.name?.trim().split(/\s+/) || [];
+
+  $("#settings-avatar").textContent =
+    nameParts.length > 1
+      ? nameParts[0][0] + nameParts[1][0]
+      : nameParts[0]?.[0] || "?";
+  $("#settings-name").textContent = userData.name;
+  $("#settings-email").textContent = userData.email;
+  $("[data-bind='display-name']").value = userData.name;
+  $("[data-bind='email']").value = userData.email;
 }
 
 /* ---- Project Features ---- */
@@ -2535,6 +2598,7 @@ document.addEventListener("click", function (e) {
   }
 });
 
+// Hide and Show Recipient Field Based on Category Selection
 $("#ef select[name='cat']").addEventListener("change", function () {
   const recipient = $('[name="recipient"]', $("#ef"));
 
@@ -2545,6 +2609,7 @@ $("#ef select[name='cat']").addEventListener("change", function () {
   }
 });
 
+// Change Theme
 $("#th").onclick = async function () {
   const b = $("#th");
   if (theme === "dark") {
@@ -2575,6 +2640,7 @@ $("#th").onclick = async function () {
   showToast("Theme updated successfully.", "success");
 };
 
+// Change Currency
 $("[data-bind='currency']").addEventListener("change", async (e) => {
   const currency = e.target.value;
 
@@ -2598,6 +2664,7 @@ $("[data-bind='currency']").addEventListener("change", async (e) => {
   showToast("Currency updated successfully.", "success");
 });
 
+// Change Period
 $("[data-bind='period']").addEventListener("change", async (e) => {
   const period = e.target.value;
 
@@ -2618,15 +2685,18 @@ $("[data-bind='period']").addEventListener("change", async (e) => {
   showToast("Period updated successfully.", "success");
 });
 
-let limitTimeout;
-
+// Change Limit
 const limitInput = $("[data-bind='limit']");
-
 async function saveLimit() {
   const limit = parseInt(limitInput.value);
 
   if (isNaN(limit) || limit <= 0 || limit > 1000) {
     showToast("Please enter a valid limit between 1 and 1000.", "error");
+    return;
+  }
+
+  if (limit === records) {
+    showToast("No changes made to the limit.", "success");
     return;
   }
 
@@ -2648,15 +2718,146 @@ async function saveLimit() {
   showToast("Limit updated successfully.", "success");
 }
 
-limitInput.addEventListener("input", () => {
-  clearTimeout(limitTimeout);
-
-  limitTimeout = setTimeout(saveLimit, 700);
-});
-
 limitInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
-    clearTimeout(limitTimeout);
     saveLimit();
   }
 });
+
+// Change Name
+$("[data-bind='display-name']").addEventListener("keydown", async (e) => {
+  if (e.key === "Enter") {
+    const name = e.target.value.trim();
+
+    if (!name) {
+      showToast("Name cannot be empty.", "error");
+      return;
+    }
+
+    if (name === userData.name) {
+      showToast("No changes made to the name.", "success");
+      return;
+    }
+
+    const { data, error } = await supabase.auth.updateUser({
+      data: {
+        display_name: name,
+      },
+    });
+
+    if (error) {
+      console.error("Failed to update name:", error);
+      showToast("Failed to update name.", "error");
+      return;
+    }
+
+    showToast("Name updated successfully.", "success");
+    startLoading();
+    userData = await fetchUserData();
+    renderProfile(userData);
+    renderSettings();
+    stopLoading();
+  }
+});
+
+// Change Email
+$("[data-bind='email']").addEventListener("keydown", async (e) => {
+  if (e.key === "Enter") {
+    const email = e.target.value.trim();
+
+    if (!email) {
+      showToast("Email cannot be empty.", "error");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      showToast("Please enter a valid email address.", "error");
+      return;
+    }
+
+    if (email === userData.email) {
+      showToast("No changes made to the email.", "success");
+      return;
+    }
+
+    startLoading();
+    const { data, error } = await supabase.auth.updateUser({
+      email: email,
+    });
+
+    if (error) {
+      console.error("Failed to update email:", error);
+      showToast("Failed to update email.", "error");
+      return;
+    }
+
+    verify(email, "email_change");
+  }
+});
+
+// Submit verification code
+$("#vf").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const type = $("#vdlg").dataset.type;
+
+  const code = $('input[name="code"]').value.trim();
+
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: $("#vdlg").dataset.email,
+    token: code,
+    type: type,
+  });
+
+  if (error) {
+    showToast("Invalid verification code. Please try again.", "error");
+    $('input[name="code"]').value = "";
+    return;
+  }
+
+  // Close dialog and redirect
+  $("#vdlg").close();
+
+  userData = await fetchUserData();
+  renderProfile(userData);
+  renderSettings();
+  stopLoading();
+  showToast("Email updated successfully.", "success");
+});
+
+// Resend verification code
+$("#resendCode").addEventListener("click", async () => {
+  const email = $("#vdlg").dataset.email;
+  const type = $("#vdlg").dataset.type;
+
+  const { data, error } = await supabase.auth.resend({
+    email: email,
+    type: type,
+  });
+
+  if (error) {
+    showToast("Error resending code. Please try again later.", "error");
+    return;
+  }
+  startCountdown();
+
+  showToast(
+    "Verification code resent. Check your email and spam folder.",
+    "success",
+  );
+});
+
+// Change Password
+
+// Logout
+$("#logout-button").onclick = async function () {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error("Error signing out:", error);
+    showToast("Error signing out. Please try again.", "error");
+    return;
+  }
+
+  window.location.href = "/landing.html";
+};

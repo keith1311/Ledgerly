@@ -48,13 +48,13 @@
           ><span class="ic"><i class="fa-solid fa-wallet"></i></span
           ><span>Wallets</span></a
         >
-        <a class="nav" href="index.html#settings" data-n="settings"
-          ><span class="ic"><i class="fa-solid fa-gear"></i></span
-          ><span>Settings</span></a
-        >
         <a class="nav" href="index.html#automations" data-n="automations"
           ><span class="ic"><i class="fa-solid fa-robot"></i></span
           ><span>Automations</span></a
+        >
+        <a class="nav" href="index.html#settings" data-n="settings"
+          ><span class="ic"><i class="fa-solid fa-gear"></i></span
+          ><span>Settings</span></a
         >
         <div class="sp"></div>
 
@@ -439,8 +439,18 @@
           <option value="Expense">Expense</option>
           <option value="Transfer">Transfer</option>
         </select>
-        <input type="date" data-f="from" aria-label="From date" />
-        <input type="date" data-f="to" aria-label="To date" />
+        <input
+          type="date"
+          data-f="from"
+          aria-label="From date"
+          placeholder="From date"
+        />
+        <input
+          type="date"
+          data-f="to"
+          aria-label="To date"
+          placeholder="To date"
+        />
       </div>
       <div class="tw">
         <table>

@@ -174,7 +174,7 @@ $("#f-signup").addEventListener("submit", async (e) => {
     return;
   }
 
-  verify(email);
+  verify(email, "email");
   $("#f-signup").reset();
 });
 
@@ -246,9 +246,10 @@ $$("input").forEach((input) => {
 });
 
 // Open verification dialog
-function verify(email) {
+function verify(email, type) {
   sessionStorage.setItem("vAttempt", 0);
 
+  $("#vdlg").dataset.type = type;
   $("#vdlg").dataset.email = email;
   $("#vdlg").showModal();
   startCountdown();
@@ -258,12 +259,13 @@ function verify(email) {
 $("#vf").addEventListener("submit", async (e) => {
   e.preventDefault();
 
+  const type = $("#vdlg").dataset.type;
   const code = $('input[name="code"]').value.trim();
 
   const { data, error } = await supabase.auth.verifyOtp({
     email: $("#vdlg").dataset.email,
     token: code,
-    type: "signup",
+    type: type,
   });
 
   if (error) {
@@ -278,30 +280,21 @@ $("#vf").addEventListener("submit", async (e) => {
 });
 
 // Resend verification code
-let vAttempt = Number(sessionStorage.getItem("vAttempt")) || 0;
 $("#resendCode").addEventListener("click", async () => {
   const email = $("#vdlg").dataset.email;
+  const type = $("#vdlg").dataset.type;
 
   const { data, error } = await supabase.auth.resend({
     email: email,
-    type: "signup",
+    type: type,
   });
 
   if (error) {
     showToast("Error resending code. Please try again later.", "error");
     return;
   }
-  vAttempt++;
-  sessionStorage.setItem("vAttempt", vAttempt);
-  startCountdown();
 
-  if (vAttempt >= 3) {
-    showToast("Still not receiving the code? Try signing in instead.", "error");
-    $("#vdlg").close();
-    sessionStorage.setItem("vAttempt", 0);
-    location.href = "landing.html#signin";
-    return;
-  }
+  startCountdown();
 
   showToast(
     "Verification code resent. Check your email and spam folder.",
@@ -316,6 +309,13 @@ $("#vdlg").addEventListener("cancel", (e) => {
 
 $('input[name="code"]').addEventListener("input", (e) => {
   e.target.value = e.target.value.replace(/[^0-9]/g, "");
+});
+
+$("#vdlg").addEventListener("close", (e) => {
+  sessionStorage.removeItem("resendExpiry");
+  clearInterval(countdownInterval);
+  $("#resendCode").disabled = false;
+  $("#resendCode").textContent = "Resend";
 });
 
 // Countdown Timer

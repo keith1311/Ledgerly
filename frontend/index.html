@@ -49,13 +49,13 @@
           ><span class="ic"><i class="fa-solid fa-wallet"></i></span
           ><span>Wallets</span></a
         >
-        <a class="nav" href="#settings" data-n="settings"
-          ><span class="ic"><i class="fa-solid fa-gear"></i></span
-          ><span>Settings</span></a
-        >
         <a class="nav" href="#automations" data-n="automations"
           ><span class="ic"><i class="fa-solid fa-robot"></i></span
           ><span>Automations</span></a
+        >
+        <a class="nav" href="#settings" data-n="settings"
+          ><span class="ic"><i class="fa-solid fa-gear"></i></span
+          ><span>Settings</span></a
         >
         <div class="sp"></div>
 
@@ -133,79 +133,164 @@
         <!-- ---------- SETTINGS ---------- -->
         <section class="view" id="v-settings" hidden>
           <header class="top"><h1>Settings</h1></header>
-          <div class="card" id="settings-card">
-            <div class="tg">
-              <div>
-                Manage categories
-                <div class="mu">
-                  Create, edit, and delete expense categories.
+          <div class="settings-layout">
+            <div class="card" id="settings-card">
+              <div class="tg">
+                <div>
+                  Manage categories
+                  <div class="mu">
+                    Create, edit, and delete expense categories.
+                  </div>
+                </div>
+                <button class="btn" id="mcat">Manage</button>
+              </div>
+              <div class="tg">
+                <div>
+                  Change display currency
+                  <div class="mu">
+                    Totals are converted to Malaysian ringgit.
+                  </div>
+                </div>
+                <select
+                  data-bind="currency"
+                  style="width: 10%; flex-wrap: wrap; min-width: 68px"
+                >
+                  <option value="MYR">MYR</option>
+                  <option value="USD">USD</option>
+                  <option value="SGD">SGD</option>
+                </select>
+              </div>
+              <div class="tg">
+                <div>
+                  Change display theme
+                  <div class="mu">
+                    Change the visual theme of the application.
+                  </div>
+                </div>
+                <button
+                  class="nav"
+                  id="th"
+                  style="margin-left: auto; width: auto"
+                >
+                  <span class="ic"><i class="fa-solid fa-sun"></i></span
+                  ><span>Light mode</span>
+                </button>
+              </div>
+              <div class="tg">
+                <div>
+                  Limit Records Displayed
+                  <div class="mu">
+                    Set a maximum number of records to display at once.
+                  </div>
+                </div>
+                <input
+                  type="number"
+                  min="1"
+                  max="1000"
+                  data-bind="limit"
+                  style="
+                    width: 8%;
+                    text-align: center;
+                    flex-wrap: wrap;
+                    min-width: 60px;
+                  "
+                />
+              </div>
+              <div class="tg" style="border: none">
+                <div>
+                  Change Spending Donut Period
+                  <div class="mu">
+                    Choose the time period for which the spending donut chart
+                    displays data.
+                  </div>
+                </div>
+                <select
+                  data-bind="period"
+                  style="width: 15%; flex-wrap: wrap; min-width: 94px"
+                >
+                  <option value="1">Daily</option>
+                  <option value="7">Weekly</option>
+                  <option value="30">Monthly</option>
+                  <option value="365">Yearly</option>
+                </select>
+              </div>
+            </div>
+            <div class="card" id="profile-card">
+              <div class="tg" style="margin-top: -1.5rem">
+                <div class="prof" style="border-top: none; cursor: pointer">
+                  <span class="av" id="settings-avatar">LG</span>
+                  <div>
+                    <div id="settings-name">Ledgerly</div>
+                    <small class="mu" id="settings-email"
+                      >ledgerly@example.com</small
+                    >
+                  </div>
+                </div>
+                <div>
+                  <button
+                    class="btn pri"
+                    style="background-color: #d0463e; border: none"
+                  >
+                    Reset Account
+                  </button>
                 </div>
               </div>
-              <button class="btn" id="mcat">Manage</button>
-            </div>
-            <div class="tg">
-              <div>
-                Change display currency
-                <div class="mu">Totals are converted to Malaysian ringgit.</div>
+              <div class="tg">
+                <div>Display Name</div>
+                <input
+                  type="text"
+                  data-bind="display-name"
+                  style="
+                    width: 60%;
+                    margin-left: 1rem;
+                    text-align: right;
+                    flex-wrap: wrap;
+                    min-width: 60px;
+                  "
+                />
               </div>
-              <select
-                data-bind="currency"
-                style="width: 10%; flex-wrap: wrap; min-width: 68px"
-              >
-                <option value="MYR">MYR</option>
-                <option value="USD">USD</option>
-                <option value="SGD">SGD</option>
-              </select>
-            </div>
-            <div class="tg">
-              <div>
-                Change display theme
-                <div class="mu">
-                  Change the visual theme of the application.
-                </div>
+              <div class="tg">
+                <div>Email Address</div>
+                <input
+                  type="email"
+                  data-bind="email"
+                  style="
+                    width: 60%;
+                    margin-left: 1rem;
+                    text-align: right;
+                    flex-wrap: wrap;
+                    min-width: 60px;
+                  "
+                />
               </div>
-              <button class="nav" id="th">
-                <span class="ic"><i class="fa-solid fa-sun"></i></span
-                ><span>Light mode</span>
-              </button>
-            </div>
-            <div class="tg">
-              <div>
-                Limit Records Displayed
-                <div class="mu">
-                  Set a maximum number of records to display at once.
-                </div>
+              <div class="tg">
+                <div>Password</div>
+                <input
+                  type="password"
+                  data-bind="password"
+                  style="
+                    width: 60%;
+                    margin-left: 1rem;
+                    text-align: right;
+                    flex-wrap: wrap;
+                    min-width: 60px;
+                  "
+                  placeholder="Use a mix of letters, numbers and symbols"
+                />
               </div>
-              <input
-                type="number"
-                min="1"
-                max="1000"
-                data-bind="limit"
+              <button
+                class="btn pri"
                 style="
-                  width: 8%;
-                  text-align: center;
-                  flex-wrap: wrap;
-                  min-width: 60px;
+                  background-color: #d0463e;
+                  border: none;
+                  margin-top: 2rem;
+                  width: 100%;
+                  justify-content: center;
                 "
-              />
-            </div>
-            <div class="tg" style="border: none">
-              <div>
-                Change Spending Donut Period
-                <div class="mu">
-                  Choose the time period for which the spending donut chart
-                  displays data.
-                </div>
-              </div>
-              <select
-                data-bind="period"
-                style="width: 15%; flex-wrap: wrap; min-width: 94px"
+                id="logout-button"
               >
-                <option value="1">Daily</option>
-                <option value="7">Weekly</option>
-                <option value="30">Monthly</option>
-                <option value="365">Yearly</option>
-              </select>
+                Log Out
+              </button>
             </div>
           </div>
         </section>
@@ -644,6 +729,31 @@
       </form>
     </dialog>
 
+    <!-- Verify Dialog -->
+    <dialog id="vdlg">
+      <form method="dialog" class="fm" id="vf">
+        <h2 id="dt">Verify Email</h2>
+        <label>
+          Verification Code
+          <input
+            name="code"
+            type="text"
+            required
+            autofocus
+            inputmode="numeric"
+            maxlength="8"
+            style="margin-top: 0.6em"
+            placeholder="Enter the verification code here"
+          />
+        </label>
+
+        <div class="ac">
+          <button class="btn" type="button" id="resendCode">Resend</button
+          ><button class="btn pri" type="submit" type="submit">Verify</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Toast -->
     <div id="toast" class="toast">
       <i class="fa-solid fa-circle-exclamation"></i>
@@ -761,8 +871,18 @@
           <option value="Expense">Expense</option>
           <option value="Transfer">Transfer</option>
         </select>
-        <input type="date" data-f="from" aria-label="From date" />
-        <input type="date" data-f="to" aria-label="To date" />
+        <input
+          type="date"
+          data-f="from"
+          aria-label="From date"
+          placeholder="From date"
+        />
+        <input
+          type="date"
+          data-f="to"
+          aria-label="To date"
+          placeholder="To date"
+        />
       </div>
       <div class="tw">
         <table>
@@ -792,8 +912,11 @@
       <tr style="cursor: pointer">
         <td><span data-bind="date">1 Jan 2026</span></td>
         <td>
-          <span data-bind="desc">Description placeholder</span
-          ><small class="mw mu" data-bind="wallet">Wallet</small>
+          <span data-bind="desc">Description placeholder</span>
+          <div style="display: flex; align-items: flex-start; flex-wrap: wrap">
+            <small class="mw mu" id="asWallet">Wallet name</small>
+            <small class="mw mu" id="asRecipient">Recipient</small>
+          </div>
         </td>
         <td><span class="dot"></span><span data-bind="cat">Category</span></td>
         <td class="mu">
@@ -817,7 +940,6 @@
         <td><span data-bind="date">1 Jan 2026</span></td>
         <td>
           <span data-bind="desc">Description placeholder</span>
-
           <div style="display: flex; align-items: flex-start; flex-wrap: wrap">
             <small class="mw mu" id="asWallet">Wallet name</small>
             <small class="mw mu" id="asRecipient">Recipient</small>
