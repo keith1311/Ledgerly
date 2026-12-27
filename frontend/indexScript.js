@@ -1674,6 +1674,7 @@ function renderSettings() {
   $("#settings-email").textContent = userData.email;
   $("[data-bind='display-name']").value = userData.name;
   $("[data-bind='email']").value = userData.email;
+  $("[data-bind='password']").value = "";
 }
 
 /* ---- Project Features ---- */
@@ -2770,7 +2771,8 @@ $("[data-bind='email']").addEventListener("keydown", async (e) => {
       return;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex =
+      /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
     if (!emailRegex.test(email)) {
       showToast("Please enter a valid email address.", "error");
       return;
@@ -2795,6 +2797,77 @@ $("[data-bind='email']").addEventListener("keydown", async (e) => {
     verify(email, "email_change");
   }
 });
+
+// Change Password
+$("[data-bind='password']").addEventListener("keydown", async (e) => {
+  let score;
+
+  if (e.key === "Enter") {
+    const password = e.target.value.trim();
+
+    if (!password) {
+      showToast("Password cannot be empty.", "error");
+      return;
+    }
+
+    if (password.length < 8) {
+      showToast("Password must be at least 8 characters long.", "error");
+      return;
+    }
+
+    // Check for uppercase and lowercase letters
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) {
+      score++;
+    }
+
+    // Check for numbers
+    if (/\d/.test(password)) {
+      score++;
+    }
+
+    // Check for special characters
+    if (/[^A-Za-z0-9]/.test(password)) {
+      score++;
+    }
+
+    if (score < 2) {
+      showToast(
+        "Password must contain uppercase, lowercase, number, and special character.",
+        "error",
+      );
+      return;
+    }
+
+    const { error } = await supabase.auth.updateUser({
+      password: password,
+    });
+
+    if (error) {
+      console.error("Failed to update password:", error);
+      showToast("Failed to update password.", "error");
+      return;
+    }
+
+    startLoading();
+    userData = await fetchUserData();
+    renderProfile(userData);
+    renderSettings();
+    stopLoading();
+    showToast("Password updated successfully.", "success");
+  }
+});
+
+// Logout
+$("#logout-button").onclick = async function () {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    console.error("Error signing out:", error);
+    showToast("Error signing out. Please try again.", "error");
+    return;
+  }
+
+  window.location.href = "/landing.html";
+};
 
 // Submit verification code
 $("#vf").addEventListener("submit", async (e) => {
@@ -2828,11 +2901,10 @@ $("#vf").addEventListener("submit", async (e) => {
 
 // Resend verification code
 $("#resendCode").addEventListener("click", async () => {
-  const email = $("#vdlg").dataset.email;
   const type = $("#vdlg").dataset.type;
 
   const { data, error } = await supabase.auth.resend({
-    email: email,
+    email: userData.email,
     type: type,
   });
 
@@ -2848,16 +2920,15 @@ $("#resendCode").addEventListener("click", async () => {
   );
 });
 
-// Change Password
+// Clear resend expiry and countdown when dialog is closed
+$("#vdlg").addEventListener("close", (e) => {
+  sessionStorage.removeItem("resendExpiry");
+  clearInterval(countdownInterval);
+  $("#resendCode").disabled = false;
+  $("#resendCode").textContent = "Resend";
+});
 
-// Logout
-$("#logout-button").onclick = async function () {
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    console.error("Error signing out:", error);
-    showToast("Error signing out. Please try again.", "error");
-    return;
-  }
-
-  window.location.href = "/landing.html";
-};
+// Restrict code input to numbers only
+$('input[name="code"]').addEventListener("input", (e) => {
+  e.target.value = e.target.value.replace(/[^0-9]/g, "");
+});

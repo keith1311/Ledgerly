@@ -281,11 +281,10 @@ $("#vf").addEventListener("submit", async (e) => {
 
 // Resend verification code
 $("#resendCode").addEventListener("click", async () => {
-  const email = $("#vdlg").dataset.email;
   const type = $("#vdlg").dataset.type;
 
   const { data, error } = await supabase.auth.resend({
-    email: email,
+    email: userData.email,
     type: type,
   });
 
@@ -302,15 +301,12 @@ $("#resendCode").addEventListener("click", async () => {
   );
 });
 
-// Dialog Restrictions
-$("#vdlg").addEventListener("cancel", (e) => {
-  e.preventDefault();
-});
-
+// Restrict code input to numbers only
 $('input[name="code"]').addEventListener("input", (e) => {
   e.target.value = e.target.value.replace(/[^0-9]/g, "");
 });
 
+// Clear resend expiry and countdown when dialog is closed
 $("#vdlg").addEventListener("close", (e) => {
   sessionStorage.removeItem("resendExpiry");
   clearInterval(countdownInterval);

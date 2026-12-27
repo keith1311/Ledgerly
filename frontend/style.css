@@ -874,6 +874,14 @@ dialog[open]::backdrop {
   gap: 20px;
 }
 
+.settings-input {
+  width: 60%;
+  margin-left: 1rem;
+  text-align: right;
+  flex-wrap: wrap;
+  min-width: 60px;
+}
+
 /* Mobile */
 @media (max-width: 1099px) {
   .app {

@@ -226,55 +226,25 @@
                     >
                   </div>
                 </div>
-                <div>
-                  <button
-                    class="btn pri"
-                    style="background-color: #d0463e; border: none"
-                  >
-                    Reset Account
-                  </button>
-                </div>
               </div>
               <div class="tg">
                 <div>Display Name</div>
                 <input
                   type="text"
                   data-bind="display-name"
-                  style="
-                    width: 60%;
-                    margin-left: 1rem;
-                    text-align: right;
-                    flex-wrap: wrap;
-                    min-width: 60px;
-                  "
+                  class="settings-input"
                 />
               </div>
               <div class="tg">
                 <div>Email Address</div>
-                <input
-                  type="email"
-                  data-bind="email"
-                  style="
-                    width: 60%;
-                    margin-left: 1rem;
-                    text-align: right;
-                    flex-wrap: wrap;
-                    min-width: 60px;
-                  "
-                />
+                <input type="email" data-bind="email" class="settings-input" />
               </div>
               <div class="tg">
                 <div>Password</div>
                 <input
                   type="password"
                   data-bind="password"
-                  style="
-                    width: 60%;
-                    margin-left: 1rem;
-                    text-align: right;
-                    flex-wrap: wrap;
-                    min-width: 60px;
-                  "
+                  class="settings-input"
                   placeholder="Use a mix of letters, numbers and symbols"
                 />
               </div>
