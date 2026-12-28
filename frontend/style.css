@@ -884,6 +884,9 @@ dialog[open]::backdrop {
 
 /* Mobile */
 @media (max-width: 1099px) {
+  * {
+    max-height: none;
+  }
   .app {
     grid-template-columns: 1fr;
   }
@@ -950,6 +953,7 @@ dialog[open]::backdrop {
     grid-template-columns: 1fr;
     overflow: visible;
   }
+
   .tw {
     min-height: min(500px, 65vh);
     max-height: 65vh;

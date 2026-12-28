@@ -956,17 +956,33 @@ function renderTransactions(host, tx) {
       sign = "~";
       typeText = "Transfer";
     }
-
     let alternateWallet;
+    if (t.alternate_wallet) {
+      for (const wallet of allWallets) {
+        if (wallet.id === t.alternate_wallet) {
+          alternateWallet = wallet.name;
+
+          break;
+        }
+      }
+    }
+    let finalAlternateWallet;
+    let desc;
     if (t.alternate_wallet === "" || t.alternate_wallet === null) {
-      alternateWallet = "";
+      finalAlternateWallet = "";
+      desc = t.description;
     } else if (t.category === "Transfer Out") {
-      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${t.alternate_wallet}`;
+      finalAlternateWallet = `&nbsp;<i class="fa-solid fa-arrow-right"></i> ${alternateWallet}`;
+      desc = "Transfer to " + alternateWallet;
     } else if (t.category === "Transfer In") {
-      alternateWallet = `&nbsp;<i class="fa-solid fa-arrow-left"></i> ${t.alternate_wallet}`;
+      finalAlternateWallet = `&nbsp;<i class="fa-solid fa-arrow-left"></i> ${alternateWallet}`;
+      desc = "Transfer from " + alternateWallet;
     }
 
-    $("#wallet2", r).innerHTML = alternateWallet;
+    $("[data-bind='recipient']", r).innerHTML = finalAlternateWallet;
+    $("#asRecipient", r).innerHTML = finalAlternateWallet;
+    $("#asWallet", r).innerHTML = t.wallets.name;
+    $("[data-bind='desc']", r).innerHTML = desc;
 
     bind(r, {
       id: t.id,

@@ -736,7 +736,13 @@ function renderWallets(host, wallets) {
     return;
   }
 
-  for (const w of wallets) {
+  const isMobile = window.matchMedia("(max-width: 1099px)").matches;
+  let displayedWallets = wallets;
+  if (isMobile && host === $("#home-wallets")) {
+    displayedWallets = wallets.slice(0, 3);
+  }
+
+  for (const w of displayedWallets) {
     const c = tpl("t-wallet");
     bind(c, {
       name: w.name,
@@ -2931,4 +2937,11 @@ $("#vdlg").addEventListener("close", (e) => {
 // Restrict code input to numbers only
 $('input[name="code"]').addEventListener("input", (e) => {
   e.target.value = e.target.value.replace(/[^0-9]/g, "");
+});
+
+// Changes wallet render based on screen size
+const mobileQuery = window.matchMedia("(max-width: 1099px)");
+
+mobileQuery.addEventListener("change", () => {
+  renderWallets($("#home-wallets"), walletData);
 });
