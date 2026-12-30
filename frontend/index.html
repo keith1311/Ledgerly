@@ -687,10 +687,16 @@
           deleted.
         </p>
         <div class="ac">
-          <button class="btn" value="cancel" formnovalidate>Cancel</button
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="document.getElementById('dadlg').close()"
+          >
+            Cancel</button
           ><button
             class="btn pri"
-            value="ok"
+            type="submit"
             style="background-color: #d0463e; border: none"
           >
             Delete
@@ -720,6 +726,144 @@
         <div class="ac">
           <button class="btn" type="button" id="resendCode">Resend</button
           ><button class="btn pri" type="submit" type="submit">Verify</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Manage CAT Dialog -->
+    <dialog id="mcdlg">
+      <header class="top">
+        <div>
+          <h1>Manage Categories</h1>
+          <span class="mu" data-bind="count">0 categories</span>
+        </div>
+        <button class="btn pri" data-act="newc">
+          <span class="ic"><i class="fa-solid fa-plus"></i></span>Create
+          Category
+        </button>
+      </header>
+      <div class="card tbc" id="all-categories">
+        <div class="sh">
+          <h2>Existing Categories</h2>
+          <span class="mu" data-bind="count">0 records</span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Colour</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="ft"><span data-bind="shown">0 of 0</span></div>
+      </div>
+    </dialog>
+
+    <!-- Create Category Dialog -->
+    <dialog id="ccdlg">
+      <form method="dialog" class="fm" id="ccf">
+        <h2>Create Category</h2>
+        <label
+          >Category name<input
+            name="name"
+            required
+            maxlength="28"
+            placeholder="e.g. Transport"
+        /></label>
+        <label
+          >Colour
+          <div class="color-field">
+            <input type="text" data-name="colorHex" />
+            <input type="color" data-name="colorPicker" />
+          </div>
+        </label>
+        <div class="ac">
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="
+              document.getElementById('ccf').reset();
+              document.getElementById('ccdlg').close();
+              document.getElementById('mcdlg').showModal();
+            "
+          >
+            Cancel</button
+          ><button class="btn pri" type="submit">Create Category</button>
+        </div>
+      </form>
+    </dialog>
+    <!-- Edit Category Dialog -->
+    <dialog id="ecdlg">
+      <form method="dialog" class="fm" id="ecf">
+        <h2>Edit Category</h2>
+        <label
+          >Category name<input
+            name="name"
+            required
+            maxlength="28"
+            placeholder="e.g. Transport"
+        /></label>
+        <label
+          >Colour
+          <div class="color-field">
+            <input type="text" data-name="colorHex" />
+            <input type="color" data-name="colorPicker" />
+          </div>
+        </label>
+        <div class="ac">
+          <button
+            class="btn pri"
+            type="button"
+            style="background-color: #d0463e; border: none; margin-right: auto"
+            id="delete-category-btn"
+          >
+            Delete
+          </button>
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="
+              document.getElementById('ecf').reset();
+              document.getElementById('ecdlg').close();
+            "
+          >
+            Cancel</button
+          ><button class="btn pri" type="submit">Save Category</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Delete Category Dialog -->
+    <dialog id="dcdlg">
+      <form method="dialog" class="fm" id="dcf">
+        <h2 id="dch">Delete Category</h2>
+        <p>
+          Are you sure? This will affect records associated with this category.
+        </p>
+        <p class="mu">
+          This action cannot be undone. This category will be permanently
+          deleted.
+        </p>
+        <div class="ac">
+          <button
+            class="btn"
+            type="button"
+            formnovalidate
+            onclick="document.getElementById('dcdlg').close()"
+          >
+            Cancel</button
+          ><button
+            class="btn pri"
+            type="submit"
+            style="background-color: #d0463e; border: none"
+          >
+            Delete
+          </button>
         </div>
       </form>
     </dialog>
@@ -933,6 +1077,17 @@
         </td>
         <td style="text-align: center">
           <button style="font-size: large" data-bind="status">Active</button>
+        </td>
+      </tr>
+    </template>
+
+    <!-- category row -->
+    <template id="t-row-category">
+      <tr style="cursor: pointer">
+        <td><span data-bind="name">Category Name</span></td>
+        <td>
+          <span class="dot"></span
+          ><span data-bind="colour">Category Colour</span>
         </td>
       </tr>
     </template>

@@ -1720,6 +1720,18 @@ function createW() {
       return;
     }
 
+    if (
+      walletData.some(
+        (wallet) => wallet.name.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      showToast(
+        "Wallet name already exists. Please choose a different name.",
+        "error",
+      );
+      return;
+    }
+
     if (/^#[0-9A-Fa-f]{6}$/.test(colorHex) === false) {
       showToast(
         "Invalid color hex code. Please enter a valid hex code.",
@@ -1820,6 +1832,18 @@ function editW(walletId) {
       $("#ewf").reset();
       $("#edlg").close();
       showToast("No changes made to the wallet.", "success");
+      return;
+    }
+
+    if (
+      walletData.some(
+        (wallet) => wallet.name.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      showToast(
+        "Wallet name already exists. Please choose a different name.",
+        "error",
+      );
       return;
     }
 
@@ -2603,6 +2627,10 @@ document.addEventListener("click", function (e) {
   if (a === "newa") {
     createAutomation();
   }
+
+  if (a === "newc") {
+    createCategory();
+  }
 });
 
 // Hide and Show Recipient Field Based on Category Selection
@@ -2945,3 +2973,216 @@ const mobileQuery = window.matchMedia("(max-width: 1099px)");
 mobileQuery.addEventListener("change", () => {
   renderWallets($("#home-wallets"), walletData);
 });
+
+// Manage Category Dialog
+function manageCategory() {
+  const dlg = $("#mcdlg");
+  const host = $("#all-categories tbody");
+  host.innerHTML = "";
+
+  let count = 0;
+  for (const category of Object.keys(CAT)) {
+    const r = tplf("t-row-category");
+    count++;
+
+    if (
+      category === "Income" ||
+      category === "Transfer In" ||
+      category === "Transfer Out"
+    ) {
+      r.style.pointerEvents = "none";
+      r.classList.add("no-hover");
+    }
+
+    bind(r, {
+      name: category,
+      colour: CAT[category],
+    });
+
+    $(".dot", r).style.background = CAT[category];
+
+    r.onclick = function () {
+      editCategory(category);
+    };
+
+    host.appendChild(r);
+  }
+  bind($("#all-categories"), {
+    count: count + " records",
+    shown: count + " of " + count,
+  });
+
+  dlg.showModal();
+}
+$("#mcat").onclick = function () {
+  manageCategory();
+};
+
+$("#mcdlg").addEventListener("click", (e) => {
+  const dialog = $("#mcdlg");
+  const rect = dialog.getBoundingClientRect();
+
+  const outside =
+    e.clientX < rect.left ||
+    e.clientX > rect.right ||
+    e.clientY < rect.top ||
+    e.clientY > rect.bottom;
+
+  if (outside) dialog.close();
+});
+
+//Create Category
+function createCategory() {
+  $("#mcdlg").close();
+  const dlg = $("#ccdlg");
+  const color = randomColor();
+  const hexInput = $("[data-name='colorHex']");
+  const colorInput = $("[data-name='colorPicker']");
+
+  hexInput.value = color;
+  colorInput.value = color;
+
+  // Color Picker Synchronization
+  colorInput.oninput = function () {
+    hexInput.value = colorInput.value;
+  };
+
+  hexInput.oninput = function () {
+    if (!hexInput.value.startsWith("#")) {
+      colorInput.value = "#" + hexInput.value;
+    } else {
+      colorInput.value = hexInput.value;
+    }
+  };
+
+  $("#ccf").onsubmit = async function (e) {
+    e.preventDefault();
+    const name = $("#ccf input[name='name']").value.trim();
+    const colour = colorInput.value;
+
+    if (!name || !colour) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    if (Object.keys(CAT).includes(name)) {
+      showToast("Category name already exists.", "error");
+      return;
+    }
+
+    const { error } = await supabase.from("categories").insert({
+      category: name,
+      color: colour,
+    });
+
+    if (error) {
+      console.error("Error creating category:", error);
+      showToast("Failed to create category. Please try again.", "error");
+      return;
+    }
+
+    showToast("Category created successfully.", "success");
+    dlg.close();
+    $("#ccf").reset();
+    CAT = await fetchCAT();
+    manageCategory();
+    $("#mcdlg").showModal();
+  };
+  dlg.showModal();
+}
+
+// Edit Category
+function editCategory(categoryName) {
+  $("#mcdlg").close();
+  const dlg = $("#ecdlg");
+  const colorInput = $("[data-name='colorPicker']", dlg);
+  const hexInput = $("[data-name='colorHex']", dlg);
+  const name = $("[name='name']", dlg);
+
+  name.value = categoryName;
+  colorInput.value = CAT[categoryName];
+  hexInput.value = CAT[categoryName];
+
+  // Color Picker Synchronization
+  colorInput.oninput = function () {
+    hexInput.value = colorInput.value;
+  };
+
+  hexInput.oninput = function () {
+    if (!hexInput.value.startsWith("#")) {
+      colorInput.value = "#" + hexInput.value;
+    } else {
+      colorInput.value = hexInput.value;
+    }
+  };
+
+  $("#delete-category-btn").onclick = function () {
+    $("#ecf").reset();
+    dlg.close();
+    deleteCategory(categoryName);
+  };
+
+  $("#ecf").onsubmit = async function (e) {
+    e.preventDefault();
+    const newName = name.value.trim();
+    const newColor = colorInput.value;
+
+    if (!newName || !newColor) {
+      showToast("Please fill in all required fields.", "error");
+      return;
+    }
+
+    if (Object.keys(CAT).includes(newName) && newName !== categoryName) {
+      showToast("Category name already exists.", "error");
+      return;
+    }
+
+    const { error } = await supabase
+      .from("categories")
+      .update({
+        category: newName,
+        color: newColor,
+      })
+      .eq("category", categoryName);
+
+    if (error) {
+      console.error("Error updating category:", error);
+      showToast("Failed to update category. Please try again.", "error");
+      return;
+    }
+
+    showToast("Category updated successfully.", "success");
+    dlg.close();
+    $("#ecf").reset();
+    CAT = await fetchCAT();
+    manageCategory();
+    $("#mcdlg").showModal();
+  };
+  dlg.showModal();
+}
+// Delete Category
+function deleteCategory(categoryName) {
+  const dlg = $("#dcdlg");
+  $("#dch").textContent = 'Delete "' + categoryName + '" category?';
+
+  $("#dcf").onsubmit = async function (e) {
+    e.preventDefault();
+    const { error } = await supabase
+      .from("categories")
+      .delete()
+      .eq("category", categoryName);
+
+    if (error) {
+      console.error("Error deleting category:", error);
+      showToast("Failed to delete category. Please try again.", "error");
+      return;
+    }
+
+    showToast("Category deleted successfully.", "success");
+    dlg.close();
+    CAT = await fetchCAT();
+    manageCategory();
+    $("#mcdlg").showModal();
+  };
+  dlg.showModal();
+}

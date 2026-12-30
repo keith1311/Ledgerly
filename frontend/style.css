@@ -882,6 +882,205 @@ dialog[open]::backdrop {
   min-width: 60px;
 }
 
+.no-hover:hover {
+  background: none !important;
+}
+
+/* ---- structure helpers ---- */
+.view {
+  display: contents;
+}
+.view[hidden] {
+  display: none;
+}
+.hd {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.wn {
+  margin-top: 14px;
+  font-weight: 500;
+}
+.w .kb {
+  margin: -6px -8px 0 0;
+}
+.lgw {
+  width: 100%;
+  min-width: 0;
+}
+th button[data-dir="-1"]::after {
+  content: " ↓";
+}
+th button[data-dir="1"]::after {
+  content: " ↑";
+}
+/* ---- skeleton: while a container has .loading, it and its contents render as a shimmering placeholder ---- */
+.loading,
+.loading [data-bind],
+.loading .dnw::before {
+  background: linear-gradient(
+      90deg,
+      var(--k1) 25%,
+      var(--k2) 50%,
+      var(--k1) 75%
+    )
+    0 0/200% 100%;
+  animation: shim 1s ease-in-out infinite;
+}
+.loading {
+  color: transparent !important;
+  pointer-events: none;
+  user-select: none;
+}
+.loading * {
+  color: transparent !important;
+  pointer-events: none;
+  user-select: none;
+}
+.loading [data-bind] {
+  display: inline-block;
+  min-width: 64px;
+  max-width: 100%;
+  border-radius: 8px;
+  vertical-align: middle;
+}
+.loading [data-bind]:empty::before {
+  content: "\00a0";
+}
+.loading .ty {
+  background: none;
+}
+.loading .ty .ic,
+.loading .wi .ic,
+.loading .dnw svg {
+  visibility: hidden;
+}
+.loading .wi {
+  background: var(--k1) !important;
+}
+.loading .dot,
+.loading .lg i {
+  background: var(--k2) !important;
+}
+.loading .dnw::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%);
+  mask: radial-gradient(circle, transparent 52%, #000 53%);
+}
+
+@keyframes shim {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---- added manually ---- */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.color-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-field input[type="text"] {
+  flex: 1;
+}
+
+.color-field input[type="color"] {
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  cursor: pointer;
+}
+
+#all-automations table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+#all-automations th {
+  padding: 6px 4px;
+  font-size: 0.8em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#all-automations th:nth-child(1) {
+  width: 14%;
+}
+#all-automations th:nth-child(2) {
+  width: 18%;
+}
+#all-automations th:nth-child(3) {
+  width: 13%;
+}
+#all-automations th:nth-child(4) {
+  width: 13%;
+}
+#all-automations th:nth-child(5) {
+  width: 10%;
+}
+#all-automations th:nth-child(6) {
+  width: 12%;
+}
+#all-automations th:nth-child(7) {
+  width: 12%;
+}
+#all-automations th:nth-child(8) {
+  width: 8%;
+  text-align: center;
+}
+
+.input-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+}
+
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+#all-categories th:nth-child(1),
+#all-categories th:nth-child(2),
+#all-categories tr {
+  width: 50%;
+  text-align: center;
+}
+
+#all-categories .tw {
+  min-height: 50vh;
+  width: 100%;
+}
+
+#all-categories table {
+  min-width: 100%;
+}
+
 /* Mobile */
 @media (max-width: 1099px) {
   * {
@@ -1452,208 +1651,5 @@ dialog[open]::backdrop {
   * {
     transition: none !important;
     animation: none !important;
-  }
-}
-
-/* ---- structure helpers ---- */
-.view {
-  display: contents;
-}
-.view[hidden] {
-  display: none;
-}
-.hd {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-.wn {
-  margin-top: 14px;
-  font-weight: 500;
-}
-.w .kb {
-  margin: -6px -8px 0 0;
-}
-.lgw {
-  width: 100%;
-  min-width: 0;
-}
-th button[data-dir="-1"]::after {
-  content: " ↓";
-}
-th button[data-dir="1"]::after {
-  content: " ↑";
-}
-/* ---- skeleton: while a container has .loading, it and its contents render as a shimmering placeholder ---- */
-.loading,
-.loading [data-bind],
-.loading .dnw::before {
-  background: linear-gradient(
-      90deg,
-      var(--k1) 25%,
-      var(--k2) 50%,
-      var(--k1) 75%
-    )
-    0 0/200% 100%;
-  animation: shim 1s ease-in-out infinite;
-}
-.loading {
-  color: transparent !important;
-  pointer-events: none;
-  user-select: none;
-}
-.loading * {
-  color: transparent !important;
-  pointer-events: none;
-  user-select: none;
-}
-.loading [data-bind] {
-  display: inline-block;
-  min-width: 64px;
-  max-width: 100%;
-  border-radius: 8px;
-  vertical-align: middle;
-}
-.loading [data-bind]:empty::before {
-  content: "\00a0";
-}
-.loading .ty {
-  background: none;
-}
-.loading .ty .ic,
-.loading .wi .ic,
-.loading .dnw svg {
-  visibility: hidden;
-}
-.loading .wi {
-  background: var(--k1) !important;
-}
-.loading .dot,
-.loading .lg i {
-  background: var(--k2) !important;
-}
-.loading .dnw::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  -webkit-mask: radial-gradient(circle, transparent 52%, #000 53%);
-  mask: radial-gradient(circle, transparent 52%, #000 53%);
-}
-
-@keyframes shim {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-/* ---- added manually ---- */
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-.color-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.color-field input[type="text"] {
-  flex: 1;
-}
-
-.color-field input[type="color"] {
-  width: 42px;
-  height: 42px;
-  padding: 8px;
-  cursor: pointer;
-}
-
-#all-automations table {
-  width: 100%;
-  min-width: 0;
-  table-layout: fixed;
-}
-#all-automations th {
-  padding: 6px 4px;
-  font-size: 0.8em;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#all-automations th:nth-child(1) {
-  width: 14%;
-}
-#all-automations th:nth-child(2) {
-  width: 18%;
-}
-#all-automations th:nth-child(3) {
-  width: 13%;
-}
-#all-automations th:nth-child(4) {
-  width: 13%;
-}
-#all-automations th:nth-child(5) {
-  width: 10%;
-}
-#all-automations th:nth-child(6) {
-  width: 12%;
-}
-#all-automations th:nth-child(7) {
-  width: 12%;
-}
-#all-automations th:nth-child(8) {
-  width: 8%;
-  text-align: center;
-}
-
-.input-field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-  justify-content: center;
-}
-
-.logo-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-@media (max-width: 1099px) {
-  #all-automations th:nth-child(1) {
-    width: 15%;
-  }
-  #all-automations th:nth-child(2) {
-    width: 22%;
-  }
-  #all-automations th:nth-child(3) {
-    width: 16%;
-  }
-  #all-automations th:nth-child(5) {
-    width: 12%;
-  }
-  #all-automations th:nth-child(6) {
-    width: 14%;
-  }
-  #all-automations th:nth-child(7) {
-    width: 12%;
-  }
-  #all-automations th:nth-child(8) {
-    width: 9%;
   }
 }

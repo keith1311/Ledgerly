@@ -1147,6 +1147,17 @@ function editW() {
       return;
     }
 
+    if (
+      allWallets.some(
+        (wallet) => wallet.name.toLowerCase() === name.toLowerCase(),
+      )
+    ) {
+      showToast(
+        "Wallet name already exists. Please choose a different name.",
+        "error",
+      );
+      return;
+    }
     if (/^#[0-9A-Fa-f]{6}$/.test(colorHex) === false) {
       showToast(
         "Invalid color hex code. Please enter a valid hex code.",
